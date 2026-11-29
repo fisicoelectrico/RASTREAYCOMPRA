@@ -1,6 +1,8 @@
 // Tipos de la app. Los de búsqueda se comparten con las Edge Functions.
 export type { Condicion, FiltroCondicion, Grupo, Oferta, ResultadoBusqueda } from "../../../supabase/functions/_shared/tipos.ts";
 import type { Condicion, FiltroCondicion, Grupo, Oferta, ResultadoBusqueda } from "../../../supabase/functions/_shared/tipos.ts";
+export type { CandidatoCanasta, ResultadoCanasta, UnidadCanasta } from "../../../supabase/functions/_shared/canasta.ts";
+import type { CandidatoCanasta, ResultadoCanasta, UnidadCanasta } from "../../../supabase/functions/_shared/canasta.ts";
 
 export interface PuntoHistorial {
   t: number; // epoch ms
@@ -63,6 +65,37 @@ export interface OfertaCenso {
   precios30d: number[];
 }
 
+/** Un producto de una cadena guardado como equivalente (o descartado) de un producto de la canasta. */
+export interface CandidatoGuardado {
+  id: string;
+  tienda: string;
+  titulo: string;
+  url: string;
+  imagen: string | null;
+  marca: string | null;
+  tamano: number; // en la unidad del producto
+  precio: number;
+  precioAntes: number | null;
+  precioUnidad: number;
+  disponible: boolean;
+  elegido: boolean;
+  descubierto: boolean;
+  revisadoEn: string;
+}
+
+export interface ItemCanasta {
+  id: string;
+  nombre: string;
+  consulta: string;
+  unidad: UnidadCanasta;
+  cantidad: number;
+  candidatos: CandidatoGuardado[];
+}
+
+export interface PreferenciasCanasta {
+  ahorroMinimo: number;
+  ciudad: string;
+}
 export interface AlertaPrecio {
   id: number;
   tipo: "objetivo" | "bajada" | "vuelve_stock" | "prueba";
@@ -94,6 +127,24 @@ export interface Api {
   areasCenso(): Promise<AreaCenso[]>;
   cambiarInteres(areaId: string, interesa: boolean): Promise<void>;
   ofertasCenso(o: { areas: string[]; umbral: number; base: BaseCenso }): Promise<OfertaCenso[]>;
+  // Canasta familiar
+  buscarCanasta(consulta: string, unidad?: UnidadCanasta): Promise<ResultadoCanasta>;
+  canasta(): Promise<ItemCanasta[]>;
+  /** Guarda el producto con los equivalentes aceptados; los no aceptados quedan como descartados. */
+  agregarCanasta(o: {
+    nombre: string;
+    consulta: string;
+    unidad: UnidadCanasta;
+    cantidad: number;
+    aceptados: CandidatoCanasta[];
+    descartados: CandidatoCanasta[];
+  }): Promise<void>;
+  cambiarCantidad(itemId: string, cantidad: number): Promise<void>;
+  elegirCandidato(candidatoId: string, elegido: boolean): Promise<void>;
+  quitarDeCanasta(itemId: string): Promise<void>;
+  revisarCanasta(): Promise<{ revisados: number; cambiaron: number; descubiertos: number }>;
+  preferenciasCanasta(): Promise<PreferenciasCanasta>;
+  guardarPreferenciasCanasta(p: PreferenciasCanasta): Promise<void>;
   alertas(): Promise<AlertaPrecio[]>;
   marcarLeidas(): Promise<void>;
   notificaciones(): Promise<EstadoNotificaciones>;

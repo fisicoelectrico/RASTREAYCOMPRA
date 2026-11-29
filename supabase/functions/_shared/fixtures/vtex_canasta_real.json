@@ -1,0 +1,871 @@
+{
+ "d1:huevo": [
+  {
+   "productName": "Huevo Tipo Aa 30 Und",
+   "brand": "SOL NACIENTE",
+   "linkText": "huevo-tipo-aa-30-und-1515",
+   "items": [
+    {
+     "itemId": "1515",
+     "name": "Huevo Tipo Aa 30 Und",
+     "images": [],
+     "sellers": [
+      {
+       "sellerName": "Tiendas D1",
+       "sellerDefault": true,
+       "commertialOffer": {
+        "Price": 15950,
+        "ListPrice": 15950,
+        "AvailableQuantity": 99999
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "productName": "Huevo Sorpresa Ozmo 20 Grs",
+   "brand": "OZMO",
+   "linkText": "huevo-sorpresa-ozmo-20-grs-1296",
+   "items": [
+    {
+     "itemId": "1296",
+     "name": "Huevo Sorpresa Ozmo 20 Grs",
+     "images": [],
+     "sellers": [
+      {
+       "sellerName": "Tiendas D1",
+       "sellerDefault": true,
+       "commertialOffer": {
+        "Price": 4990,
+        "ListPrice": 4990,
+        "AvailableQuantity": 100
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "productName": "Huevo Tipo B 30 Und",
+   "brand": "SOL NACIENTE",
+   "linkText": "huevo-tipo-b-30-und-884",
+   "items": [
+    {
+     "itemId": "884",
+     "name": "Huevo Tipo B 30 Und",
+     "images": [],
+     "sellers": [
+      {
+       "sellerName": "Tiendas D1",
+       "sellerDefault": true,
+       "commertialOffer": {
+        "Price": 14490,
+        "ListPrice": 14490,
+        "AvailableQuantity": 100
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "productName": "Huevo AAX30 Libres de Jaula Sol Naciente",
+   "brand": "SOL NACIENTE",
+   "linkText": "huevo-aax30-libres-de-jaula-sol-naciente-1516",
+   "items": [
+    {
+     "itemId": "1516",
+     "name": "Huevo AAX30 Libres de Jaula Sol Naciente",
+     "images": [],
+     "sellers": [
+      {
+       "sellerName": "Tiendas D1",
+       "sellerDefault": true,
+       "commertialOffer": {
+        "Price": 19990,
+        "ListPrice": 19990,
+        "AvailableQuantity": 100
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "productName": "Porta Huevo Red Flag X2 Uds",
+   "brand": "RED FLAG",
+   "linkText": "porta-huevo-red-flag-x2-uds-2117",
+   "items": [
+    {
+     "itemId": "2117",
+     "name": "Porta Huevo Red Flag X2 Uds",
+     "images": [],
+     "sellers": [
+      {
+       "sellerName": "Tiendas D1",
+       "sellerDefault": true,
+       "commertialOffer": {
+        "Price": 9990,
+        "ListPrice": 9990,
+        "AvailableQuantity": 10
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "olimpica:huevo": [
+  {
+   "productName": "Huevo Olimpica Rojo A X6 Unds",
+   "brand": "Olimpica",
+   "linkText": "huevo-olimpica-rojo-a-x6-unds-161341",
+   "items": [
+    {
+     "itemId": "161341",
+     "name": "Huevo Olimpica Rojo A X6 Unds",
+     "images": [],
+     "sellers": [
+      {
+       "sellerName": "Olimpica",
+       "sellerDefault": true,
+       "commertialOffer": {
+        "Price": 5670,
+        "ListPrice": 5670,
+        "AvailableQuantity": 100
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "productName": "Huevo Olimpica Rojo A X30 Unds",
+   "brand": "Olimpica",
+   "linkText": "huevo-olimpica-rojo-a-x30-unds-845298",
+   "items": [
+    {
+     "itemId": "845298",
+     "name": "Huevo Olimpica Rojo A X30 Unds",
+     "images": [],
+     "sellers": [
+      {
+       "sellerName": "Olimpica",
+       "sellerDefault": true,
+       "commertialOffer": {
+        "Price": 22260,
+        "ListPrice": 22260,
+        "AvailableQuantity": 10
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "productName": "Huevo Kosher Rojo AA X30 Unds",
+   "brand": "Kosher",
+   "linkText": "huevo-kosher-rojo-aa-x30-unds-1444047",
+   "items": [
+    {
+     "itemId": "1444047",
+     "name": "Huevo Kosher Rojo AA X30 Unds",
+     "images": [],
+     "sellers": [
+      {
+       "sellerName": "Olimpica",
+       "sellerDefault": true,
+       "commertialOffer": {
+        "Price": 35700,
+        "ListPrice": 35700,
+        "AvailableQuantity": 100
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "productName": "Huevo Campesino Nutriavicola Rojo X12 Unds",
+   "brand": "Nutriavicola",
+   "linkText": "huevo-campesino-nutriavicola-rojo-x12-un-1006328",
+   "items": [
+    {
+     "itemId": "1006328",
+     "name": "Huevo Campesino Nutriavicola Rojo X12 Unds",
+     "images": [],
+     "sellers": [
+      {
+       "sellerName": "Olimpica",
+       "sellerDefault": true,
+       "commertialOffer": {
+        "Price": 14100,
+        "ListPrice": 14100,
+        "AvailableQuantity": 100
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "productName": "Huevo Acondesa Rojo AA X45 Unds",
+   "brand": "Acondesa",
+   "linkText": "huevo-acondesa-rojo-aa-x45-unds-1107443",
+   "items": [
+    {
+     "itemId": "1107443",
+     "name": "Huevo Acondesa Rojo AA X45 Unds",
+     "images": [],
+     "sellers": [
+      {
+       "sellerName": "Olimpica",
+       "sellerDefault": true,
+       "commertialOffer": {
+        "Price": 34598,
+        "ListPrice": 34598,
+        "AvailableQuantity": 100
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "exito:huevo": [
+  {
+   "productName": "Huevos AA PROMOCION rojo empaque bio (30  und)",
+   "brand": "PROMOCION",
+   "linkText": "huevos-aa-promocion-rojo-empaque-bio-(30-392409",
+   "items": [
+    {
+     "itemId": "392409",
+     "name": "Huevos AA PROMOCION rojo empaque bio (30  und)",
+     "images": [],
+     "sellers": [
+      {
+       "sellerName": "exito",
+       "sellerDefault": true,
+       "commertialOffer": {
+        "Price": 22700,
+        "ListPrice": 22700,
+        "AvailableQuantity": 99999
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "productName": "Huevos AA NAPOLES rojo (30  und)",
+   "brand": "NAPOLES",
+   "linkText": "huevos-aa-napoles-rojo-(30--und)-172836",
+   "items": [
+    {
+     "itemId": "172836",
+     "name": "Huevos AA NAPOLES rojo (30  und)",
+     "images": [],
+     "sellers": [
+      {
+       "sellerName": "exito",
+       "sellerDefault": true,
+       "commertialOffer": {
+        "Price": 17150,
+        "ListPrice": 24500,
+        "AvailableQuantity": 99999
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "productName": "Sartén   TRAMONTINA Aluminio Huevo Antiad Starf rojo 1  Rojo",
+   "brand": "TRAMONTINA",
+   "linkText": "sartén---tramontina-aluminio-huevo-antia-3791331",
+   "items": [
+    {
+     "itemId": "3791331",
+     "name": "Sartén   TRAMONTINA Aluminio Huevo Antiad Starf rojo 1  Rojo",
+     "images": [],
+     "sellers": [
+      {
+       "sellerName": "exito",
+       "sellerDefault": true,
+       "commertialOffer": {
+        "Price": 34900,
+        "ListPrice": 34900,
+        "AvailableQuantity": 10
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "productName": "Mesa Auxiliar Forma Huevo 30 Cm",
+   "brand": "GENERICO",
+   "linkText": "mesa-auxiliar-forma-huevo-30-cm-105024130",
+   "items": [
+    {
+     "itemId": "105024130",
+     "name": "Mesa Auxiliar Forma Huevo 30 Cm",
+     "images": [],
+     "sellers": [
+      {
+       "sellerName": "artik_bog",
+       "sellerDefault": true,
+       "commertialOffer": {
+        "Price": 79900,
+        "ListPrice": 120000,
+        "AvailableQuantity": 100
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "productName": "Huevos AAA SANTA ANITA rojo (30  und)",
+   "brand": "SANTA ANITA",
+   "linkText": "huevos-aaa-santa-anita-rojo-(30--und)-43666",
+   "items": [
+    {
+     "itemId": "43666",
+     "name": "Huevos AAA SANTA ANITA rojo (30  und)",
+     "images": [],
+     "sellers": [
+      {
+       "sellerName": "exito",
+       "sellerDefault": true,
+       "commertialOffer": {
+        "Price": 26500,
+        "ListPrice": 26500,
+        "AvailableQuantity": 100
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "exito:aceite girasol": [
+  {
+   "productName": "Atun ISABEL Atún aceite girasol (93  gr)",
+   "brand": "ISABEL",
+   "linkText": "atun-isabel-atún-aceite-girasol-(93--gr)-1409470",
+   "items": [
+    {
+     "itemId": "1409470",
+     "name": "Atun ISABEL Atún aceite girasol (93  gr)",
+     "images": [],
+     "sellers": [
+      {
+       "sellerName": "exito",
+       "sellerDefault": true,
+       "commertialOffer": {
+        "Price": 6041,
+        "ListPrice": 8630,
+        "AvailableQuantity": 99999
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "productName": "Atún ZENU lomos en aceite girasol (52  gr)",
+   "brand": "ZENU",
+   "linkText": "atún-zenu-lomos-en-aceite-girasol-(52--g-3071777",
+   "items": [
+    {
+     "itemId": "3071777",
+     "name": "Atún ZENU lomos en aceite girasol (52  gr)",
+     "images": [],
+     "sellers": [
+      {
+       "sellerName": "exito",
+       "sellerDefault": true,
+       "commertialOffer": {
+        "Price": 17850,
+        "ListPrice": 17850,
+        "AvailableQuantity": 100
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "productName": "Tacos de pota PAY PAY en aceite girasol (115  gr)",
+   "brand": "PAY PAY",
+   "linkText": "tacos-de-pota-pay-pay-en-aceite-girasol--3696366",
+   "items": [
+    {
+     "itemId": "3696366",
+     "name": "Tacos de pota PAY PAY en aceite girasol (115  gr)",
+     "images": [],
+     "sellers": [
+      {
+       "sellerName": "exito",
+       "sellerDefault": true,
+       "commertialOffer": {
+        "Price": 20250,
+        "ListPrice": 20250,
+        "AvailableQuantity": 100
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "productName": "Aceite de girasol FRESCAMPO botella (900  ml)",
+   "brand": "FRESCAMPO",
+   "linkText": "aceite-de-girasol-frescampo-botella-(900-3355100",
+   "items": [
+    {
+     "itemId": "3355100",
+     "name": "Aceite de girasol FRESCAMPO botella (900  ml)",
+     "images": [],
+     "sellers": [
+      {
+       "sellerName": "exito",
+       "sellerDefault": true,
+       "commertialOffer": {
+        "Price": 7990,
+        "ListPrice": 7990,
+        "AvailableQuantity": 99999
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "productName": "Aceite de girasol PREMIER multiusos (900  ml)",
+   "brand": "PREMIER",
+   "linkText": "aceite-de-girasol-premier-multiusos-(900-3452376",
+   "items": [
+    {
+     "itemId": "3452376",
+     "name": "Aceite de girasol PREMIER multiusos (900  ml)",
+     "images": [],
+     "sellers": [
+      {
+       "sellerName": "exito",
+       "sellerDefault": true,
+       "commertialOffer": {
+        "Price": 16200,
+        "ListPrice": 20250,
+        "AvailableQuantity": 99999
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "olimpica:aceite girasol": [
+  {
+   "productName": "ATUN BARY LOMO ACEITE GIRASOL 160g",
+   "brand": "Bary",
+   "linkText": "atun-bary-lomo-aceite-girasol-160g-2275451",
+   "items": [
+    {
+     "itemId": "2275451",
+     "name": "ATUN BARY LOMO ACEITE GIRASOL 160g",
+     "images": [],
+     "sellers": [
+      {
+       "sellerName": "Olimpica",
+       "sellerDefault": true,
+       "commertialOffer": {
+        "Price": 7590,
+        "ListPrice": 7590,
+        "AvailableQuantity": 99999
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "productName": "ACEITE GIRASOL PREMIER LINE 900 ML.",
+   "brand": "Girasol",
+   "linkText": "aceite-girasol-premier-line-900-ml.-2328866",
+   "items": [
+    {
+     "itemId": "2328866",
+     "name": "ACEITE GIRASOL PREMIER LINE 900 ML.",
+     "images": [],
+     "sellers": [
+      {
+       "sellerName": "Olimpica",
+       "sellerDefault": true,
+       "commertialOffer": {
+        "Price": 21560,
+        "ListPrice": 26950,
+        "AvailableQuantity": 100
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "productName": "ACEITE GIRASOL LAGRIMAS DEL SOL 1500ML",
+   "brand": "Lagrimas Del Sol",
+   "linkText": "aceite-girasol-lagrimas-del-sol-1500ml-2334236",
+   "items": [
+    {
+     "itemId": "2334236",
+     "name": "ACEITE GIRASOL LAGRIMAS DEL SOL 1500ML",
+     "images": [],
+     "sellers": [
+      {
+       "sellerName": "Olimpica",
+       "sellerDefault": true,
+       "commertialOffer": {
+        "Price": 15990,
+        "ListPrice": 15990,
+        "AvailableQuantity": 99999
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "productName": "ACEITE DIANA GIRASOL 900ML",
+   "brand": "Diana",
+   "linkText": "aceite-diana-girasol-900ml-2345332",
+   "items": [
+    {
+     "itemId": "2345332",
+     "name": "ACEITE DIANA GIRASOL 900ML",
+     "images": [],
+     "sellers": [
+      {
+       "sellerName": "Olimpica",
+       "sellerDefault": true,
+       "commertialOffer": {
+        "Price": 18990,
+        "ListPrice": 18990,
+        "AvailableQuantity": 100
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "d1:aceite girasol": [
+  {
+   "productName": "Aceite de Girasol Don Olio 900 Ml",
+   "brand": "DON OLIO",
+   "linkText": "aceite-de-girasol-don-olio-900-ml-604",
+   "items": [
+    {
+     "itemId": "604",
+     "name": "Aceite de Girasol Don Olio 900 Ml",
+     "images": [],
+     "sellers": [
+      {
+       "sellerName": "Tiendas D1",
+       "sellerDefault": true,
+       "commertialOffer": {
+        "Price": 7990,
+        "ListPrice": 7990,
+        "AvailableQuantity": 99999
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "productName": "Aceite de Girasol Don Olio 2000 Ml",
+   "brand": "DON OLIO",
+   "linkText": "aceite-de-girasol-don-olio-2000-ml-1120",
+   "items": [
+    {
+     "itemId": "1120",
+     "name": "Aceite de Girasol Don Olio 2000 Ml",
+     "images": [],
+     "sellers": [
+      {
+       "sellerName": "Tiendas D1",
+       "sellerDefault": true,
+       "commertialOffer": {
+        "Price": 16990,
+        "ListPrice": 16990,
+        "AvailableQuantity": 99999
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "exito:azucar": [
+  {
+   "productName": "Azúcar MOLINILLITO PALITO DE AZÚCAR palito (250  gr)",
+   "brand": "MOLINILLITO",
+   "linkText": "azúcar-molinillito-palito-de-azúcar-pali-3617623",
+   "items": [
+    {
+     "itemId": "3617623",
+     "name": "Azúcar MOLINILLITO PALITO DE AZÚCAR palito (250  gr)",
+     "images": [],
+     "sellers": [
+      {
+       "sellerName": "exito",
+       "sellerDefault": true,
+       "commertialOffer": {
+        "Price": 12075,
+        "ListPrice": 24150,
+        "AvailableQuantity": 100
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "productName": "Glucómetro Monitoreo Azúcar",
+   "brand": "GENERICO",
+   "linkText": "glucómetro-monitoreo-azúcar-103788185",
+   "items": [
+    {
+     "itemId": "103788185",
+     "name": "Glucómetro Monitoreo Azúcar",
+     "images": [],
+     "sellers": [
+      {
+       "sellerName": "tienda cucarachitos",
+       "sellerDefault": true,
+       "commertialOffer": {
+        "Price": 89900,
+        "ListPrice": 89900,
+        "AvailableQuantity": 10
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "productName": "Azúcar MAYAGUEZ blanco (2500  gr)",
+   "brand": "MAYAGUEZ",
+   "linkText": "azúcar-mayaguez-blanco-(2500--gr)-42852",
+   "items": [
+    {
+     "itemId": "42852",
+     "name": "Azúcar MAYAGUEZ blanco (2500  gr)",
+     "images": [],
+     "sellers": [
+      {
+       "sellerName": "exito",
+       "sellerDefault": true,
+       "commertialOffer": {
+        "Price": 10700,
+        "ListPrice": 10700,
+        "AvailableQuantity": 99999
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "productName": "Azúcar MANUELITA morena (2000  gr)",
+   "brand": "MANUELITA",
+   "linkText": "azúcar-manuelita-morena-(2000--gr)-906013",
+   "items": [
+    {
+     "itemId": "906013",
+     "name": "Azúcar MANUELITA morena (2000  gr)",
+     "images": [],
+     "sellers": [
+      {
+       "sellerName": "exito",
+       "sellerDefault": true,
+       "commertialOffer": {
+        "Price": 9600,
+        "ListPrice": 12800,
+        "AvailableQuantity": 99999
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "productName": "Azúcar MANUELITA morena (1000  gr)",
+   "brand": "MANUELITA",
+   "linkText": "azúcar-manuelita-morena-(1000--gr)-935824",
+   "items": [
+    {
+     "itemId": "935824",
+     "name": "Azúcar MANUELITA morena (1000  gr)",
+     "images": [],
+     "sellers": [
+      {
+       "sellerName": "exito",
+       "sellerDefault": true,
+       "commertialOffer": {
+        "Price": 3640,
+        "ListPrice": 4550,
+        "AvailableQuantity": 99999
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "olimpica:azucar": [
+  {
+   "productName": "Bebida Energizante Red Bull sin Azúcar 250 Ml",
+   "brand": "Red Bull",
+   "linkText": "bebida-energizante-red-bull-sin-azúcar-2-1371756",
+   "items": [
+    {
+     "itemId": "1371756",
+     "name": "Bebida Energizante Red Bull sin Azúcar 250 Ml",
+     "images": [],
+     "sellers": [
+      {
+       "sellerName": "Olimpica",
+       "sellerDefault": true,
+       "commertialOffer": {
+        "Price": 8200,
+        "ListPrice": 8200,
+        "AvailableQuantity": 99999
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "productName": "Bebida Energizante Red Bull sin Azúcar 250 Ml X4 Unds",
+   "brand": "Red Bull",
+   "linkText": "bebida-energizante-red-bull-sin-azúcar-2-1645503",
+   "items": [
+    {
+     "itemId": "1645503",
+     "name": "Bebida Energizante Red Bull sin Azúcar 250 Ml X4 Unds",
+     "images": [],
+     "sellers": [
+      {
+       "sellerName": "Olimpica",
+       "sellerDefault": true,
+       "commertialOffer": {
+        "Price": 31390,
+        "ListPrice": 31390,
+        "AvailableQuantity": 100
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "d1:azucar": [
+  {
+   "productName": "Azúcar Morena 1000 Grs",
+   "brand": "ELRE",
+   "linkText": "azúcar-morena-1000-grs-1152",
+   "items": [
+    {
+     "itemId": "1152",
+     "name": "Azúcar Morena 1000 Grs",
+     "images": [],
+     "sellers": [
+      {
+       "sellerName": "Tiendas D1",
+       "sellerDefault": true,
+       "commertialOffer": {
+        "Price": 3350,
+        "ListPrice": 3350,
+        "AvailableQuantity": 99999
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "productName": "Azúcar Blanca 1000 Grs",
+   "brand": "ELRE",
+   "linkText": "azúcar-blanca-1000-grs-1153",
+   "items": [
+    {
+     "itemId": "1153",
+     "name": "Azúcar Blanca 1000 Grs",
+     "images": [],
+     "sellers": [
+      {
+       "sellerName": "Tiendas D1",
+       "sellerDefault": true,
+       "commertialOffer": {
+        "Price": 3350,
+        "ListPrice": 3350,
+        "AvailableQuantity": 99999
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "productName": "Turrones de Granola sin Azúcar 150 G",
+   "brand": "NATRI",
+   "linkText": "turrones-de-granola-sin-azúcar-150-g-1362",
+   "items": [
+    {
+     "itemId": "1362",
+     "name": "Turrones de Granola sin Azúcar 150 G",
+     "images": [],
+     "sellers": [
+      {
+       "sellerName": "Tiendas D1",
+       "sellerDefault": true,
+       "commertialOffer": {
+        "Price": 5950,
+        "ListPrice": 5950,
+        "AvailableQuantity": 100
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "productName": "Chocolate Sol 50% Menos Azucar 280 Gr",
+   "brand": "SOL",
+   "linkText": "chocolate-sol-50%-menos-azucar-280-gr-88",
+   "items": [
+    {
+     "itemId": "88",
+     "name": "Chocolate Sol 50% Menos Azucar 280 Gr",
+     "images": [],
+     "sellers": [
+      {
+       "sellerName": "Tiendas D1",
+       "sellerDefault": true,
+       "commertialOffer": {
+        "Price": 11950,
+        "ListPrice": 11950,
+        "AvailableQuantity": 99999
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
