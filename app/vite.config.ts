@@ -9,6 +9,8 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: "autoUpdate",
+      // Las notificaciones Web Push se manejan en public/push-sw.js.
+      workbox: { importScripts: ["push-sw.js"] },
       includeAssets: ["icono.svg"],
       manifest: {
         name: "RastreaYCompra",
