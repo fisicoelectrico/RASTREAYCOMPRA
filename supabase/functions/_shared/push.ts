@@ -6,7 +6,8 @@
 //   - 404/410 = la suscripción ya no existe (desinstaló, borró datos): se borra.
 //   - Otros errores suman un fallo; a los 5 seguidos la suscripción se borra.
 //   - La alerta queda enviada si llegó al menos a un dispositivo.
-// Llaves en los secretos de la función: VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY.
+// Llaves: secretos VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY de la función si existen; si no, Vault
+// (vapid_public / vapid_private) a través de la RPC vapid_llaves, solo para el service role.
 import webpush from "npm:web-push@3.6.7";
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
 
@@ -47,12 +48,15 @@ export interface Vapid {
   subject: string;
 }
 
-export function vapidDelEntorno(): Vapid | null {
+export async function obtenerVapid(admin: SupabaseClient): Promise<Vapid | null> {
+  // El "subject" lo ve el servicio push si necesita contactar al remitente: la URL del proyecto basta.
+  const subject = Deno.env.get("SUPABASE_URL") ?? "https://rastreaycompra.pages.dev";
   const publicKey = Deno.env.get("VAPID_PUBLIC_KEY");
   const privateKey = Deno.env.get("VAPID_PRIVATE_KEY");
-  if (!publicKey || !privateKey) return null;
-  // El "subject" lo ve el servicio push si necesita contactar al remitente: la URL del proyecto basta.
-  return { publicKey, privateKey, subject: Deno.env.get("SUPABASE_URL") ?? "https://rastreaycompra.app" };
+  if (publicKey && privateKey) return { publicKey, privateKey, subject };
+  const { data } = await admin.rpc("vapid_llaves");
+  const fila = (Array.isArray(data) ? data[0] : data) as { publica: string | null; privada: string | null } | null;
+  return fila?.publica && fila?.privada ? { publicKey: fila.publica, privateKey: fila.privada, subject } : null;
 }
 
 export async function enviarUna(
@@ -87,8 +91,8 @@ export async function enviarPendientes(
   f: typeof fetch = fetch,
 ): Promise<ResumenPush> {
   const resumen: ResumenPush = { alertas: 0, entregas: 0, borradas: 0, fallos: 0, sinDispositivo: 0 };
-  const vapid = vapidDelEntorno();
-  if (!vapid) return { ...resumen, error: "faltan VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY" };
+  const vapid = await obtenerVapid(admin);
+  if (!vapid) return { ...resumen, error: "faltan las llaves VAPID (Vault: vapid_public / vapid_private)" };
 
   let q = admin.from("alertas").select("id, user_id, titulo, cuerpo, url")
     .is("enviada_en", null).gte("creada_en", new Date(Date.now() - 86_400_000).toISOString())
@@ -110,6 +114,7 @@ export async function enviarPendientes(
   const enviadas: number[] = [];
   const borrar = new Set<number>();
   const fallos = new Map<number, number>();
+  const sanas = new Set<number>(); // entregaron bien y traían fallos: se reinicia el contador
   for (const a of alertas as AlertaPush[]) {
     const suyas = (porUsuario.get(a.user_id) ?? []).filter((s) => !borrar.has(s.id));
     if (!suyas.length) {
@@ -120,7 +125,10 @@ export async function enviarPendientes(
     const r = await Promise.all(suyas.map((s) => enviarUna(s, carga, vapid, f).catch(() => "fallo" as const)));
     r.forEach((x, i) => {
       const s = suyas[i];
-      if (x === "ok") resumen.entregas++;
+      if (x === "ok") {
+        resumen.entregas++;
+        if (s.fallos > 0) sanas.add(s.id);
+      }
       else if (x === "borrar") borrar.add(s.id);
       else fallos.set(s.id, (fallos.get(s.id) ?? s.fallos) + 1);
     });
@@ -132,8 +140,9 @@ export async function enviarPendientes(
     if (n >= 5) borrar.add(id);
     else await admin.from("dispositivos").update({ fallos: n }).eq("id", id);
   }
+  const reiniciar = [...sanas].filter((id) => !fallos.has(id));
+  if (reiniciar.length) await admin.from("dispositivos").update({ fallos: 0 }).in("id", reiniciar);
   if (borrar.size) await admin.from("dispositivos").delete().in("id", [...borrar]);
-  // Un envío que salió bien reinicia el contador de fallos.
   resumen.borradas = borrar.size;
   resumen.fallos = fallos.size;
   return resumen;

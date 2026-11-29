@@ -49,6 +49,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(-
 .search:focus-within{border-color:var(--brand)}
 .search input{flex:1;border:0;background:transparent;font:inherit;font-size:16px;padding:12px 0;color:var(--ink);outline:none;min-width:0}
 .search svg{width:18px;height:18px;color:var(--muted);flex:none}
+.search input::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
 .clear{background:none;border:0;color:var(--muted);font-size:18px;line-height:1;padding:4px}
 
 .seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:3px;margin-top:10px}

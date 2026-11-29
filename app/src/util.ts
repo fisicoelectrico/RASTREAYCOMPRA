@@ -73,3 +73,25 @@ export function cantidadTexto(n: number, unidad: string): string {
 export const POR_UNIDAD: Record<string, string> = { kg: "por kg", L: "por litro", und: "por unidad", m: "por metro" };
 /** Precio por unidad: con decimales solo si es pequeño (papel por metro). */
 export const fmtUnidad = (n: number) => (n < 100 ? "$" + n.toFixed(1).replace(".", ",") : fmt(n));
+
+// ------------------------------------------------------------------ búsqueda de texto
+/** Minúsculas y sin tildes: "Nevéra" → "nevera". */
+export const sinTildes = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+
+/** Palabras de una búsqueda (2+ caracteres), sin tildes y solo letras o números. */
+export const palabrasBusqueda = (s: string) =>
+  sinTildes(s).replace(/[^a-z0-9]+/g, " ").split(" ").filter((w) => w.length >= 2).slice(0, 6);
+
+/** ¿El texto contiene todas las palabras? (para el modo demo y filtros locales) */
+export const contieneTodas = (texto: string, palabras: string[]) => {
+  const t = sinTildes(texto);
+  return palabras.every((w) => t.includes(w));
+};
+
+/** Una palabra → regex de PostgreSQL que ignora tildes: "nevera" → "n[eéè]v[eéè]r[aáà]". */
+export function regexSinTildes(palabra: string): string {
+  const VOCALES: Record<string, string> = { a: "[aáàä]", e: "[eéèë]", i: "[iíìï]", o: "[oóòö]", u: "[uúùü]", n: "[nñ]" };
+  return [...sinTildes(palabra)]
+    .map((c) => VOCALES[c] ?? c) // palabrasBusqueda ya dejó solo letras y números
+    .join("");
+}

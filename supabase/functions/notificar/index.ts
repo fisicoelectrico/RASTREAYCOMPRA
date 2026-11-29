@@ -6,7 +6,7 @@
 // revisar-precios también llama enviarPendientes() al terminar, así que normalmente no hace falta.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { CORS, error, json } from "../_shared/http.ts";
-import { enviarPendientes, vapidDelEntorno } from "../_shared/push.ts";
+import { enviarPendientes, obtenerVapid } from "../_shared/push.ts";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
@@ -23,7 +23,7 @@ Deno.serve(async (req) => {
   if (!user) return error("No autorizado", 401);
 
   if (cuerpo.accion === "llave") {
-    const v = vapidDelEntorno();
+    const v = await obtenerVapid(admin);
     return v ? json({ llave: v.publicKey }) : error("Las notificaciones no están configuradas en el servidor", 503);
   }
 
