@@ -96,6 +96,18 @@ export interface PreferenciasCanasta {
   ahorroMinimo: number;
   ciudad: string;
 }
+export interface AlertaPrecio {
+  id: number;
+  tipo: "objetivo" | "bajada" | "vuelve_stock" | "prueba";
+  titulo: string;
+  cuerpo: string;
+  url: string | null;
+  creadaEn: string;
+  leida: boolean;
+}
+
+/** Estado de las notificaciones en este navegador/celular. */
+export type EstadoNotificaciones = "no-soportado" | "bloqueadas" | "inactivas" | "activas";
 
 export interface Api {
   modo: "supabase" | "demo";
@@ -133,6 +145,13 @@ export interface Api {
   revisarCanasta(): Promise<{ revisados: number; cambiaron: number; descubiertos: number }>;
   preferenciasCanasta(): Promise<PreferenciasCanasta>;
   guardarPreferenciasCanasta(p: PreferenciasCanasta): Promise<void>;
+  alertas(): Promise<AlertaPrecio[]>;
+  marcarLeidas(): Promise<void>;
+  notificaciones(): Promise<EstadoNotificaciones>;
+  /** Pide permiso, suscribe el navegador (Web Push) y guarda la suscripción. */
+  activarNotificaciones(): Promise<EstadoNotificaciones>;
+  /** Crea una alerta de prueba y la manda a los celulares de la cuenta. */
+  probarNotificacion(): Promise<{ entregas: number }>;
 }
 
 export const TIENDA_DE_CONECTOR: Record<string, string> = {

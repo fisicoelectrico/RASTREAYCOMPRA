@@ -205,6 +205,27 @@ VTEX, así que usan el mismo conector (`_shared/vtex.ts`); D1 es su tienda de do
 
 Precios de las tiendas en línea: las tres dan el mismo precio en todo el país (probado con
 códigos postales de Bogotá, Medellín, Barranquilla, Cali y Valledupar).
+### 3d. Alertas y notificaciones (pestaña "Alertas")
+
+En cada revisión de 6 horas, `_shared/alertas.ts` compara la lectura nueva con la anterior y crea
+una fila en `alertas` cuando:
+
+- el precio final **cruza** el precio objetivo (antes estaba por encima; así no se repite cada 6 h),
+- baja **5 % o más** frente a la revisión anterior, o
+- vuelve a estar disponible.
+
+Al terminar, `revisar-precios` manda las alertas pendientes por **Web Push estándar con llaves
+VAPID** (`_shared/push.ts`, librería `web-push`), sin Firebase:
+
+1. En la app, "Activar notificaciones" pide permiso, suscribe el service worker con la llave pública
+   (la entrega la función `notificar`) y guarda la suscripción con la RPC `registrar_dispositivo`.
+2. El servidor cifra cada alerta para cada suscripción del usuario y la envía con `Urgency: high`
+   (Android no la retrasa). 404/410 = suscripción muerta: se borra. 5 fallos seguidos, también.
+3. `public/push-sw.js` (importado en el service worker) muestra la notificación aunque la app
+   esté cerrada; al tocarla abre la oferta en la tienda.
+
+"Enviar notificación de prueba" llama `notificar` con `{"accion":"prueba"}`. Funciona en Chrome de
+Android con la PWA servida por HTTPS (o la APK TWA, que es la misma PWA); no en un WebView.
 
 ## 4. Precio final
 
@@ -272,7 +293,7 @@ Sin variables de entorno la app abre en **modo demo**: usa respuestas grabadas d
 ### Pruebas del backend
 
 ```bash
-deno test --allow-read supabase/functions/_shared     # 40 pruebas: conectores, agrupación, seguir el modelo, token ML, censo y canasta (sin internet)
+deno test -A supabase/functions/_shared     # pruebas sin internet: conectores, agrupación, seguir el modelo, token ML, censo, alertas, Web Push y canasta
 ```
 
 Para la prueba de RLS en un PostgreSQL local:
@@ -283,6 +304,7 @@ sed '/create extension/d' supabase/migrations/*.sql | psql -d prueba
 psql -d prueba -f supabase/tests/prueba_rls.sql
 psql -d prueba -f supabase/tests/prueba_censo.sql   # catálogo legible, intereses privados, base de comparación
 psql -d prueba -f supabase/tests/prueba_canasta.sql  # canasta privada, solo aceptar/descartar, sin candidatos ajenos
+psql -d prueba -f supabase/tests/prueba_alertas.sql # alertas privadas, solo marcar leídas, celulares por cuenta
 ```
 
 ## 8. Despliegue
@@ -313,19 +335,44 @@ autoriza queda fijada (otra cuenta recibe 409).
 **Censo (2026-11-21):** migración `20261121000500_censo.sql` + función `censo` (`--no-verify-jwt`,
 la llama pg_cron con el secreto). La primera llamada sincroniza la tabla `censo_areas`.
 
-### APK de Android
+**Alertas (pendiente de desplegar):** migración `20261121000600_alertas.sql`, función `notificar`
+(con JWT) y `revisar-precios` nueva. Secretos de las Edge Functions: `VAPID_PUBLIC_KEY` y
+`VAPID_PRIVATE_KEY` (genéralos con `npx web-push generate-vapid-keys`; la privada nunca va al repo).
 
-La APK es la misma app web envuelta con Capacitor (`app/capacitor.config.ts`, carpeta `app/android`).
-Se compila sola en **GitHub Actions** (`.github/workflows/apk.yml`) en cada push que toque la app:
-pestaña *Actions* → la ejecución → *Artifacts* → `rastreaycompra-apk` (un .zip con la APK).
+### APK de Android (TWA) y actualizaciones sin reinstalar
 
-- Está firmada con una llave de prueba fija (`app/android/app/rastreaycompra-debug.keystore`), así
-  cada APK nueva se instala encima de la anterior sin desinstalar. Para publicar en Play Store se
-  necesita otra llave, privada, guardada como secreto de GitHub (no en el repo).
-- En la APK no hay service worker (`CAPACITOR=1` lo apaga en `vite.config.ts`): los archivos ya van
-  dentro de la app.
-- Compilar a mano: `cd app && npm run build:apk && cd android && ./gradlew assembleDebug`
-  (requiere Android SDK y Java 21).
+La APK es una **Trusted Web Activity** (carpeta `twa/`): no lleva la interfaz adentro. Al abrirla,
+Chrome carga la PWA publicada en `https://precios.fisicoelectrico.com` (Cloudflare Pages, también
+responde en `rastreaycompra.pages.dev`) a pantalla completa, sin barra de
+direcciones. Por eso **los cambios de interfaz llegan solos**:
+
+1. Un push a la rama por defecto que toque `app/` dispara `.github/workflows/web.yml`, que construye
+   la PWA y la publica en Cloudflare Pages (gratis).
+2. Al abrir la app, el service worker (vite-plugin-pwa, `registerType: "autoUpdate"`) ve que hay
+   versión nueva, la descarga y recarga la pantalla.
+3. Sin conexión, el service worker sirve la última versión guardada (los precios necesitan red, igual
+   que antes).
+
+Solo hay que instalar una APK nueva cuando cambia algo de `twa/` (ícono, colores, dominio, permisos).
+`.github/workflows/apk.yml` corre únicamente en ese caso: *Actions* → la ejecución → *Artifacts* →
+`rastreaycompra-apk`.
+
+- **Llave:** la APK se firma con la llave de prueba fija `twa/app/rastreaycompra-debug.keystore`
+  (la misma de la antigua APK de Capacitor, mismo paquete `com.rastreaycompra.app`), así se instala
+  encima sin desinstalar. Su huella SHA-256 va en `app/public/.well-known/assetlinks.json`: así
+  Chrome comprueba que la web y la APK son del mismo dueño y oculta la barra de direcciones. Si
+  cambias la llave (por ejemplo para Play Store), actualiza la huella:
+  `keytool -list -v -keystore <llave> | grep SHA256`.
+- **Notificaciones:** las Web Push de la PWA las entrega Chrome, y la APK las "delega" para que
+  salgan con el nombre e ícono de RastreaYCompra (`DelegationService` de androidbrowserhelper, declarado en el manifest).
+- **Requisito:** Chrome (u otro navegador compatible) en el celular. Si no lo hay, abre en un WebView.
+- **Dominio:** `precios.fisicoelectrico.com`, agregado como *Custom domain* del proyecto de Pages
+  (CNAME hacia `rastreaycompra.pages.dev`). El dominio queda grabado en la APK: para cambiarlo, edita
+  el valor por defecto en `twa/app/build.gradle` o crea la variable del repositorio `TWA_HOST` (Settings → Secrets and variables → Actions → Variables) y recompila la APK.
+- **Secretos para publicar la web:** `CLOUDFLARE_API_TOKEN` (permiso *Cloudflare Pages: Edit*) y
+  `CLOUDFLARE_ACCOUNT_ID`. Sin ellos, web.yml compila pero no publica.
+- Compilar a mano: `cd twa && ./gradlew assembleDebug -PtwaHost=precios.fisicoelectrico.com`
+  (requiere Android SDK y Java 17+).
 
 Para desplegar en otro proyecto:
 
@@ -351,7 +398,7 @@ select vault.create_secret(encode(extensions.gen_random_bytes(32), 'hex'), 'cron
 |---|---|---|
 | 1 | MercadoLibre + Éxito (VTEX), búsqueda agrupada por modelo, filtro nueva/usada, precio objetivo, historial cada 6 h | **este PR** |
 | 2 | Más tiendas VTEX (Carulla, Jumbo, Metro…), alertas push (objetivo, bajada > 5 %, stock), envío por código postal | siguiente |
-| 2b | Homecenter (API propia, sin scraping), censo de ofertas por áreas, APK con Capacitor | **hecho** |
+| 2b | Homecenter (API propia, sin scraping), censo de ofertas por áreas, APK con Capacitor (luego TWA) | **hecho** |
 | 3 | Scraping con navegador para Alkosto, Ktronix, Amazon, AliExpress (precio final con importación) | — |
 | 4 | APK firmada para Play Store | — |
 
