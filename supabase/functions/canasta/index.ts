@@ -16,10 +16,13 @@ import {
   TIENDAS_CANASTA,
   type UnidadCanasta,
 } from "../_shared/canasta.ts";
-import { conTiempoLimite } from "../_shared/conectores.ts";
 import { CORS, error, json } from "../_shared/http.ts";
 import type { Oferta, Revision } from "../_shared/tipos.ts";
 import { crearConectorVtex } from "../_shared/vtex.ts";
+
+/** Límite de tiempo por tienda (copia local para no arrastrar los conectores de MercadoLibre y Homecenter). */
+const conTiempoLimite = <T>(p: Promise<T>, ms: number, quien: string): Promise<T> =>
+  Promise.race([p, new Promise<T>((_, no) => setTimeout(() => no(new Error(`${quien} tardó más de ${ms / 1000} s`)), ms))]);
 
 const UNIDADES: UnidadCanasta[] = ["kg", "L", "und", "m"];
 const conectores = () => TIENDAS_CANASTA.map((t) => crearConectorVtex(t));
