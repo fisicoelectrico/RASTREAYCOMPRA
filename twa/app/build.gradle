@@ -5,7 +5,7 @@ apply plugin: 'com.android.application'
 def numeroCompilacion = (System.getenv("GITHUB_RUN_NUMBER") ?: "1") as Integer
 
 // Dominio donde vive la PWA. Se puede cambiar sin tocar código: ./gradlew assembleDebug -PtwaHost=otro.dominio
-def host = (project.findProperty("twaHost") ?: "rastreaycompra.pages.dev").toString()
+def host = (project.findProperty("twaHost") ?: "precios.fisicoelectrico.com").toString()
 
 android {
     namespace = "com.rastreaycompra.app"

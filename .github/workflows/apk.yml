@@ -26,9 +26,9 @@ jobs:
           java-version: 21
           cache: gradle
 
-      # Dominio de la PWA: variable TWA_HOST del repositorio, o rastreaycompra.pages.dev por defecto.
+      # Dominio de la PWA: variable TWA_HOST del repositorio, o precios.fisicoelectrico.com por defecto.
       - name: Compilar APK
-        run: ./gradlew assembleDebug --no-daemon -PtwaHost="${{ vars.TWA_HOST || 'rastreaycompra.pages.dev' }}"
+        run: ./gradlew assembleDebug --no-daemon -PtwaHost="${{ vars.TWA_HOST || 'precios.fisicoelectrico.com' }}"
 
       - name: Renombrar
         run: cp app/build/outputs/apk/debug/app-debug.apk "RastreaYCompra-${{ github.run_number }}.apk"

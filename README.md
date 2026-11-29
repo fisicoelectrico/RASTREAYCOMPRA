@@ -292,7 +292,8 @@ la llama pg_cron con el secreto). La primera llamada sincroniza la tabla `censo_
 ### APK de Android (TWA) y actualizaciones sin reinstalar
 
 La APK es una **Trusted Web Activity** (carpeta `twa/`): no lleva la interfaz adentro. Al abrirla,
-Chrome carga la PWA publicada en `https://rastreaycompra.pages.dev` a pantalla completa, sin barra de
+Chrome carga la PWA publicada en `https://precios.fisicoelectrico.com` (Cloudflare Pages, también
+responde en `rastreaycompra.pages.dev`) a pantalla completa, sin barra de
 direcciones. Por eso **los cambios de interfaz llegan solos**:
 
 1. Un push a la rama por defecto que toque `app/` dispara `.github/workflows/web.yml`, que construye
@@ -315,11 +316,12 @@ Solo hay que instalar una APK nueva cuando cambia algo de `twa/` (ícono, colore
 - **Notificaciones:** las Web Push de la PWA las entrega Chrome, y la APK las "delega" para que
   salgan con el nombre e ícono de RastreaYCompra (`DelegationService` de androidbrowserhelper, declarado en el manifest).
 - **Requisito:** Chrome (u otro navegador compatible) en el celular. Si no lo hay, abre en un WebView.
-- **Dominio:** por defecto `rastreaycompra.pages.dev`. Si Cloudflare asigna otro, crea la variable
-  del repositorio `TWA_HOST` (Settings → Secrets and variables → Actions → Variables) y recompila la APK.
+- **Dominio:** `precios.fisicoelectrico.com`, agregado como *Custom domain* del proyecto de Pages
+  (CNAME hacia `rastreaycompra.pages.dev`). El dominio queda grabado en la APK: para cambiarlo, edita
+  el valor por defecto en `twa/app/build.gradle` o crea la variable del repositorio `TWA_HOST` (Settings → Secrets and variables → Actions → Variables) y recompila la APK.
 - **Secretos para publicar la web:** `CLOUDFLARE_API_TOKEN` (permiso *Cloudflare Pages: Edit*) y
   `CLOUDFLARE_ACCOUNT_ID`. Sin ellos, web.yml compila pero no publica.
-- Compilar a mano: `cd twa && ./gradlew assembleDebug -PtwaHost=rastreaycompra.pages.dev`
+- Compilar a mano: `cd twa && ./gradlew assembleDebug -PtwaHost=precios.fisicoelectrico.com`
   (requiere Android SDK y Java 17+).
 
 Para desplegar en otro proyecto:
