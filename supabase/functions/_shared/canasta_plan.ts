@@ -11,6 +11,8 @@ import type { UnidadCanasta } from "./canasta.ts";
 export interface PrecioEnTienda {
   precioUnidad: number;
   titulo: string;
+  /** Página del producto en la tienda, para verificar el precio. */
+  url?: string;
 }
 
 export interface ItemParaPlan {
@@ -24,7 +26,7 @@ export interface ItemParaPlan {
 
 export interface Parada {
   tienda: string;
-  items: { item: ItemParaPlan; costo: number; titulo: string }[];
+  items: { item: ItemParaPlan; costo: number; titulo: string; url?: string; precioUnidad: number }[];
   total: number;
   /** Cuánto se ahorra por venir a esta tienda en vez de comprar eso en otra del plan.
    *  null = trae productos que no hay en las otras tiendas del plan (ver `soloAqui`). */
@@ -43,12 +45,12 @@ export interface Plan {
 
 /** Elige, por tienda, el candidato aceptado y disponible con menor precio por unidad. */
 export function mejoresPorTienda<
-  C extends { tienda: string; precioUnidad: number | null; elegido: boolean; disponible: boolean; titulo: string },
+  C extends { tienda: string; precioUnidad: number | null; elegido: boolean; disponible: boolean; titulo: string; url?: string },
 >(candidatos: C[]): Record<string, PrecioEnTienda> {
   const r: Record<string, PrecioEnTienda> = {};
   for (const c of candidatos) {
     if (!c.elegido || !c.disponible || c.precioUnidad == null) continue;
-    if (!r[c.tienda] || c.precioUnidad < r[c.tienda].precioUnidad) r[c.tienda] = { precioUnidad: c.precioUnidad, titulo: c.titulo };
+    if (!r[c.tienda] || c.precioUnidad < r[c.tienda].precioUnidad) r[c.tienda] = { precioUnidad: c.precioUnidad, titulo: c.titulo, url: c.url };
   }
   return r;
 }
@@ -110,6 +112,8 @@ export function calcularPlan(items: ItemParaPlan[], tiendas: string[], ahorroMin
       item,
       costo: costo(item, tienda)!,
       titulo: item.mejorPorTienda[tienda].titulo,
+      url: item.mejorPorTienda[tienda].url,
+      precioUnidad: item.mejorPorTienda[tienda].precioUnidad,
     }));
     const otras = enPlan.filter((t) => t !== tienda);
     const extras = otras.map((a) => extraMover(tienda, a)).filter((x): x is number => x != null);

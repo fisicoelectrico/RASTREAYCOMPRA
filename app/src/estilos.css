@@ -236,7 +236,10 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(-
 .cant{width:90px;font:inherit;font-family:var(--f-display);font-weight:800;font-size:18px;text-align:center;padding:8px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink)}
 .stop{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px}
 .stop .ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:#fff;font-weight:800;font-family:var(--f-display)}
-.stop ul{margin:6px 0 0;padding-left:16px;color:var(--ink);font-size:13px;display:grid;gap:4px}
+.stop ul{margin:6px 0 0;padding-left:0;list-style:none;color:var(--ink);font-size:13px;display:grid;gap:4px}
 .stop li small{display:block;color:var(--muted);font-size:11px}
+.stop li .linkbtn{all:unset;display:block;cursor:pointer;color:var(--ink)}
+.stop li small a{color:var(--muted);text-decoration:underline}
 .stop .t{font-family:var(--f-display);font-weight:800;font-size:17px;white-space:nowrap}
 .stop .aporta{color:var(--down);font-size:12px;font-weight:600;margin-top:2px}
+.offer-c .pres a{color:inherit;text-decoration:underline;text-decoration-color:var(--line)}

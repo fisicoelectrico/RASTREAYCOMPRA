@@ -22,7 +22,7 @@ type Pantalla =
   | { id: "ofertas" }
   | { id: "canasta" }
   | { id: "canasta-agregar"; consulta: string }
-  | { id: "canasta-producto"; itemId: string }
+  | { id: "canasta-producto"; itemId: string; desdePlan?: boolean }
   | { id: "canasta-plan" }
   | { id: "alertas" };
 
@@ -185,7 +185,8 @@ export function App() {
           return (
             <CanastaProducto
               item={item}
-              volver={() => ir({ id: "canasta" })}
+              desdePlan={pantalla.desdePlan}
+              volver={() => ir({ id: pantalla.desdePlan ? "canasta-plan" : "canasta" })}
               elegir={async (c, elegido) => {
                 setCanasta((xs) => xs?.map((i) => i.id !== item.id ? i : { ...i, candidatos: i.candidatos.map((x) => x.id === c.id ? { ...x, elegido } : x) }) ?? null);
                 try {
@@ -213,6 +214,7 @@ export function App() {
             items={canasta}
             prefs={prefs}
             volver={() => ir({ id: "canasta" })}
+            abrir={(id) => ir({ id: "canasta-producto", itemId: id, desdePlan: true })}
             cambiarMinimo={async (n) => {
               const p = { ...prefs, ahorroMinimo: n };
               setPrefs(p);

@@ -76,6 +76,18 @@ const PIEZAS = [
   /(\d+)\s*x(?=\s*\d)/g, // "3x160g": 3 paquetes de 160 g
 ];
 
+/** Más que esto en un solo paquete de mercado no es creíble: la medida ya era el total. */
+const TOPE_PAQUETE = 40_000; // 40 kg o 40 L en unidades base
+/**
+ * ¿La medida del nombre es el total del paquete y no la de cada unidad?
+ * "Arroz Paca 11,35 Kg x25 Unds" son 25 bolsas de 454 g que suman 11,35 kg, no 25 × 11,35 kg.
+ * "Leche 1.3L x 6unds" sí son 6 × 1,3 L.
+ */
+function medidaEsTotal(t: string, medida: Tamano, piezas: number) {
+  if (/\b(paca|pacas|fardo|arroba|total)\b/.test(t)) return true;
+  return medida.base !== "und" && medida.base !== "m" && medida.cantidad * piezas > TOPE_PAQUETE;
+}
+
 /** Lee del nombre cuánto trae el paquete. null si no lo dice. */
 export function leerTamano(titulo: string): Tamano | null {
   const t = normalizar(titulo);
@@ -99,7 +111,10 @@ export function leerTamano(titulo: string): Tamano | null {
     }
     if (piezas) break;
   }
-  if (medida) return piezas && piezas > 1 ? { cantidad: medida.cantidad * piezas, base: medida.base } : medida;
+  if (medida && piezas && piezas > 1 && !medidaEsTotal(t, medida, piezas)) {
+    return { cantidad: medida.cantidad * piezas, base: medida.base };
+  }
+  if (medida) return medida;
   if (piezas) return { cantidad: piezas, base: "und" };
   return null;
 }
@@ -223,6 +238,8 @@ export function clasificar(
     for (const c of candidatos) {
       if (!c.ruido && c.precioUnidad != null && c.precioUnidad > med * 2.5) {
         c.ruido = "Precio por unidad muy distinto al resto (¿producto especial?)";
+      } else if (!c.ruido && c.precioUnidad != null && c.precioUnidad < med / 2.5) {
+        c.ruido = "Precio por unidad sospechosamente bajo (¿tamaño mal leído?)";
       }
     }
   }

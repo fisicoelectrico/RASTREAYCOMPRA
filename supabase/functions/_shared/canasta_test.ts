@@ -31,6 +31,11 @@ Deno.test("tamaño: peso, volumen, unidades y metros como los escriben las caden
     ["ATUN DICOMER LOMOS EN AGUA X 160G", 160, "g"],
     ["Atún Van Camp's 3x160g", 480, "g"],
     ["Chocolate Sol 50% Menos Azucar 280 Gr", 280, "g"],
+    // Pacas: la medida ya es el total (25 bolsas de 454 g = 11,35 kg), no 25 × 11,35 kg.
+    ["Arroz Mi Arroz Paca Económica 11,35 Kg x25 Unds", 11350, "g"],
+    ["Arroz ROA paca (12500  gr)", 12500, "g"],
+    ["Azúcar Manuelita 5 Kg X 10 Unds", 5000, "g"], // 50 kg no es creíble: era el total
+    ["Arroz Diana 500 G x 25 Unds", 12500, "g"],
   ];
   for (const [t, cantidad, base] of casos) assertEquals(leerTamano(t), { cantidad, base }, t);
   assertEquals(leerTamano("Mesa Auxiliar Forma Huevo 30 Cm"), null);

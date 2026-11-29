@@ -7,8 +7,9 @@ import { IcAtras, IcCheck } from "../componentes/Iconos.tsx";
 import { cantidadTexto, colorTienda, fmt, fmtUnidad, POR_UNIDAD } from "../util.ts";
 import { TIENDAS_CANASTA } from "./Canasta.tsx";
 
-export function CanastaProducto({ item, volver, elegir, cambiarCantidad, quitar }: {
+export function CanastaProducto({ item, desdePlan, volver, elegir, cambiarCantidad, quitar }: {
   item: ItemCanasta;
+  desdePlan?: boolean;
   volver: () => void;
   elegir: (c: CandidatoGuardado, elegido: boolean) => void;
   cambiarCantidad: (n: number) => void;
@@ -24,7 +25,7 @@ export function CanastaProducto({ item, volver, elegir, cambiarCantidad, quitar 
   return (
     <>
       <div className="top">
-        <button className="back" onClick={volver}><IcAtras />Canasta</button>
+        <button className="back" onClick={volver}><IcAtras />{desdePlan ? "Plan de compra" : "Canasta"}</button>
         <h2 style={{ fontSize: 22 }}>{item.nombre}</h2>
         <div className="sub">Comparado {porUnidad} · cualquier marca · tu cantidad: {cantidadTexto(item.cantidad, item.unidad)}</div>
       </div>
@@ -35,7 +36,9 @@ export function CanastaProducto({ item, volver, elegir, cambiarCantidad, quitar 
             {m ? (
               <>
                 <span className="pu num">{ganador === t && <span className="winlbl">Más barato</span>}{fmtUnidad(m.precioUnidad)} <small>{porUnidad}</small></span>
-                <span className="pres">{m.titulo}</span>
+                <span className="pres">
+                  {m.url ? <a href={m.url} target="_blank" rel="noopener noreferrer">{m.titulo} ↗</a> : m.titulo}
+                </span>
                 <span className="pp num">Tu cantidad: {fmt(m.precioUnidad * item.cantidad)}</span>
               </>
             ) : (
