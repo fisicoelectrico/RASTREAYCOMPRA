@@ -312,9 +312,10 @@ autoriza queda fijada (otra cuenta recibe 409).
 **Censo (2026-11-21):** migración `20261121000500_censo.sql` + función `censo` (`--no-verify-jwt`,
 la llama pg_cron con el secreto). La primera llamada sincroniza la tabla `censo_areas`.
 
-**Alertas (pendiente de desplegar):** migración `20261121000600_alertas.sql`, función `notificar`
-(con JWT) y `revisar-precios` nueva. Secretos de las Edge Functions: `VAPID_PUBLIC_KEY` y
-`VAPID_PRIVATE_KEY` (genéralos con `npx web-push generate-vapid-keys`; la privada nunca va al repo).
+**Alertas (2026-11-29):** migraciones `20261121000600_alertas.sql` y `20261129000700_vapid_vault.sql`,
+función `notificar` (con JWT) y `revisar-precios` nueva. Las llaves VAPID viven en Vault
+(`vapid_public`, `vapid_private`; generadas con `npx web-push generate-vapid-keys`, la privada nunca
+va al repo). Si se definen los secretos `VAPID_PUBLIC_KEY`/`VAPID_PRIVATE_KEY`, tienen prioridad.
 
 ### APK de Android
 
