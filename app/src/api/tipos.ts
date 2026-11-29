@@ -38,6 +38,11 @@ export interface Vigilado {
 
 /** Contra qué se mide la bajada en el censo. */
 export type BaseCenso = "mediana" | "anterior" | "normal";
+/** Contra qué se mide la bajada en la pestaña Ofertas:
+ *  real     = mediana de los precios que registramos (solo productos con 7+ días)
+ *  anterior = precio antes del último cambio que vimos
+ *  normal   = precio tachado que declara la tienda */
+export type ModoCenso = "real" | "anterior" | "normal";
 
 export interface AreaCenso {
   id: string; // "homecenter:electricidad"
@@ -134,7 +139,7 @@ export interface Api {
   areasCenso(): Promise<AreaCenso[]>;
   cambiarInteres(areaId: string, interesa: boolean): Promise<void>;
   /** `texto` busca entre todos los productos de las áreas (no solo los 200 primeros). */
-  ofertasCenso(o: { areas: string[]; umbral: number; base: BaseCenso; texto?: string }): Promise<OfertaCenso[]>;
+  ofertasCenso(o: { areas: string[]; umbral: number; base: ModoCenso; texto?: string }): Promise<OfertaCenso[]>;
   seguimientoCenso(id: number): Promise<SeguimientoCenso>;
   // Canasta familiar
   buscarCanasta(consulta: string, unidad?: UnidadCanasta): Promise<ResultadoCanasta>;

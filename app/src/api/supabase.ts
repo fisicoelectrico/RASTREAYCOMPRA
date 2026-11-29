@@ -260,8 +260,9 @@ export function crearApiSupabase(url: string, anonKey: string): Api {
       falla(error);
       return (data ?? [])
         .map((o: Record<string, unknown>) => {
-          const ref = (base === "anterior" ? o.precio_anterior : base === "normal" ? o.precio_normal : o.precio_ref) as number | null;
-          const usada = (base === "mediana" ? o.base_ref : base) as BaseCenso;
+          const ref = (base === "anterior" ? o.precio_anterior : base === "normal" ? o.precio_normal
+            : o.base_ref === "mediana" ? o.precio_ref : null) as number | null; // real: sin historia no cuenta
+          const usada = (base === "real" ? "mediana" : base) as BaseCenso;
           return aOferta(o, ref ?? 0, usada, ref ? 1 - (o.precio as number) / ref : 0);
         })
         .filter((o) => o.referencia > 0 && o.bajada >= umbral - 1e-9)

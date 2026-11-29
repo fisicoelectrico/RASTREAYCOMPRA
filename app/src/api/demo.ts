@@ -12,7 +12,7 @@ import { actualizar, AREAS, bajada, diaColombia } from "../../../supabase/functi
 import hcTaladros from "../../../supabase/functions/_shared/fixtures/homecenter_taladros.json";
 import { apiCanastaDemo, reiniciarCanastaDemo } from "./demoCanasta.ts";
 import { contieneTodas, palabrasBusqueda } from "../util.ts";
-import type { Api, AreaCenso, BaseCenso, Oferta, OfertaCenso, PuntoHistorial, Vigilado } from "./tipos.ts";
+import type { Api, AreaCenso, BaseCenso, ModoCenso, Oferta, OfertaCenso, PuntoHistorial, Vigilado } from "./tipos.ts";
 
 const extra = (tienda: string, id: string, titulo: string, precio: number, cond: "nueva" | "usada" = "nueva", marca: string | null = null): Oferta => ({
   tienda, conector: tienda === "MercadoLibre" ? "mercadolibre" : "vtex:exito", idExterno: id, titulo,
@@ -227,15 +227,15 @@ export function crearApiDemo(): Api {
       return { primerVisto: `${dia(0)}T15:00:00Z`, vistoEn: new Date().toISOString(), cambios };
     },
 
-    async ofertasCenso({ areas, umbral, base, texto }: { areas: string[]; umbral: number; base: BaseCenso; texto?: string }) {
+    async ofertasCenso({ areas, umbral, base, texto }: { areas: string[]; umbral: number; base: ModoCenso; texto?: string }) {
       await espera(300);
       const ws = palabrasBusqueda(texto ?? "");
       return censoDemo()
         .filter((o) => o.areas.some((a) => areas.includes(a)))
         .filter((o) => contieneTodas(`${o.titulo} ${o.marca ?? ""}`, ws))
         .map((o) => {
-          const ref = base === "normal" ? o.normal : base === "anterior" ? o.anterior : o.referencia;
-          return { ...o, referencia: ref ?? 0, base: base === "mediana" ? o.base : base, bajada: bajada(o.precio, ref) };
+          const ref = base === "normal" ? o.normal : base === "anterior" ? o.anterior : o.base === "mediana" ? o.referencia : null;
+          return { ...o, referencia: ref ?? 0, base: base === "real" ? "mediana" as const : base, bajada: bajada(o.precio, ref) };
         })
         .filter((o) => o.referencia > 0 && o.bajada >= umbral)
         .sort((a, b) => b.bajada - a.bajada);

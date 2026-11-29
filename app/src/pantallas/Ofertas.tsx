@@ -1,26 +1,39 @@
 // Pestaña "Ofertas": el censo diario por áreas. El usuario elige tiendas y áreas, cuánto debe
 // haber bajado el precio y contra qué se compara (ver _shared/censo.ts).
 import { useEffect, useMemo, useState } from "react";
-import type { AreaCenso, BaseCenso, OfertaCenso, SeguimientoCenso } from "../api/index.ts";
+import type { AreaCenso, BaseCenso, ModoCenso, OfertaCenso, SeguimientoCenso } from "../api/index.ts";
 import { api } from "../api/index.ts";
 import { Spark } from "../componentes/Grafico.tsx";
 import { IcBuscar } from "../componentes/Iconos.tsx";
 import { colorTienda, fmt, haceCuanto } from "../util.ts";
 
 const UMBRALES = [0.1, 0.2, 0.3];
-const BASES: { id: BaseCenso; texto: string; explica: string }[] = [
-  { id: "mediana", texto: "Mediana 30 d", explica: "Comparado con la mediana de los últimos 30 días (sin contar hoy)." },
-  { id: "anterior", texto: "Precio anterior", explica: "Comparado con el último precio distinto que vimos." },
-  { id: "normal", texto: "Tachado", explica: "Comparado con el precio normal que declara la tienda. Ojo: a veces está inflado." },
+const BASES: { id: ModoCenso; texto: string; explica: string }[] = [
+  {
+    id: "real",
+    texto: "Descuento real",
+    explica: "Contra el precio usual que hemos registrado nosotros (mediana de hasta 30 días, sin contar hoy). " +
+      "Solo productos con 7 días o más de historia: es el descuento que de verdad notamos.",
+  },
+  {
+    id: "anterior",
+    texto: "Último cambio",
+    explica: "Contra el precio que tenía antes de su último cambio. Sirve para ver lo que acaba de bajar, aunque el producto lleve pocos días.",
+  },
+  {
+    id: "normal",
+    texto: "Según la tienda",
+    explica: "Contra el precio tachado que declara la tienda. Ojo: a veces lo inflan para que el descuento parezca mayor.",
+  },
 ];
-const ETIQUETA_BASE: Record<BaseCenso, string> = { mediana: "mediana 30 d", anterior: "antes", normal: "tachado" };
+const ETIQUETA_BASE: Record<BaseCenso, string> = { mediana: "usual", anterior: "antes", normal: "tachado" };
 const DIAS_PARA_MEDIANA = 7; // igual que DIAS_MINIMOS_MEDIANA en _shared/censo.ts
 
 export function Ofertas({ avisar }: { avisar: (t: string) => void }) {
   const [areas, setAreas] = useState<AreaCenso[] | null>(null);
   const [tienda, setTienda] = useState<string>("Todas");
   const [umbral, setUmbral] = useState(0.1);
-  const [base, setBase] = useState<BaseCenso>("mediana");
+  const [base, setBase] = useState<ModoCenso>("real");
   const [ofertas, setOfertas] = useState<OfertaCenso[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [texto, setTexto] = useState("");
@@ -106,8 +119,8 @@ export function Ofertas({ avisar }: { avisar: (t: string) => void }) {
             </div>
           ))}
           <small style={{ color: "var(--muted)" }}>
-            Cada área elegida se recorre completa una vez al día. El primer día se compara contra el precio tachado;
-            desde el día 7, contra la mediana real.
+            Cada área elegida se recorre completa una vez al día. Un área nueva entra en "Descuento real" cuando
+            sus productos completan 7 días de precios; mientras tanto, usa "Último cambio" o "Según la tienda".
           </small>
           {pendientes.length > 0 && (
             <div className="aviso">Recorriendo por primera vez: {pendientes.map((a) => a.nombre).join(", ")}. Se hace en tandas cada 5 minutos.</div>
@@ -154,6 +167,7 @@ export function Ofertas({ avisar }: { avisar: (t: string) => void }) {
             {busqueda
               ? `Ningún producto con "${busqueda}" bajó ${Math.round(umbral * 100)} % o más en estas áreas. Prueba con otra palabra o un umbral menor.`
               : `Hoy no hay productos que hayan bajado ${Math.round(umbral * 100)} % o más en estas áreas.`}
+            {base === "real" && " Descuento real solo cuenta productos con 7 días o más de historia."}
           </div>
         )}
 
@@ -180,7 +194,7 @@ const diasDesde = (iso: string) => Math.max(1, Math.round((Date.now() - Date.par
  *  el enlace a la tienda queda como botón aparte (antes la tarjeta entera abría la tienda). */
 function TarjetaOferta({ o, base, abierta, alternar, areasTexto }: {
   o: OfertaCenso;
-  base: BaseCenso;
+  base: ModoCenso;
   abierta: boolean;
   alternar: () => void;
   areasTexto: string;
@@ -206,9 +220,9 @@ function TarjetaOferta({ o, base, abierta, alternar, areasTexto }: {
           <span className="meta">
             <span className="delta down">↓ {Math.round(o.bajada * 100)} %</span>
             <span>{ETIQUETA_BASE[o.base]} {fmt(o.referencia)}</span>
-            {base === "mediana" && o.base === "normal" && (
-              <span className="pill" title="Aún no hay 7 días de precios: el descuento es contra el precio tachado que declara la tienda">
-                según la tienda · día {Math.min(o.precios30d.length, DIAS_PARA_MEDIANA)} de {DIAS_PARA_MEDIANA}
+            {base !== "real" && o.precios30d.length <= DIAS_PARA_MEDIANA && (
+              <span className="pill" title="Días con precio registrado. Desde el 8.º entra en Descuento real.">
+                día {o.precios30d.length} de historia
               </span>
             )}
           </span>
