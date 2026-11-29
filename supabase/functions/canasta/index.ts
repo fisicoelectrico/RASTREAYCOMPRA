@@ -11,7 +11,10 @@
 //      producto. Lo que el usuario descartó queda guardado con elegido = false y no vuelve.
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import {
+  baseDe,
   clasificar,
+  enUnidad,
+  leerTamano,
   type ResultadoCanasta,
   TIENDAS_CANASTA,
   type UnidadCanasta,
@@ -89,7 +92,18 @@ interface FilaCandidato {
   id_externo: string;
   precio: number;
   tamano: number;
+  titulo: string;
   errores_seguidos: number;
+  canasta_items: { unidad: UnidadCanasta } | null;
+}
+
+/** Tamaño leído otra vez del nombre: corrige filas guardadas con una versión anterior del lector. */
+function tamanoActual(f: FilaCandidato): number | null {
+  const t = leerTamano(f.titulo);
+  const u = f.canasta_items?.unidad;
+  if (!t || !u || t.base !== baseDe(u)) return null;
+  const n = enUnidad(t, u);
+  return Math.abs(n - Number(f.tamano)) > 1e-9 ? n : null;
 }
 interface FilaItem {
   id: string;
@@ -106,7 +120,7 @@ async function revisar(admin: SupabaseClient, usuario: string | null) {
   const ahora = new Date().toISOString();
 
   // 1. Precio actual de cada candidato (también los descartados: su historial sirve después).
-  let q = admin.from("canasta_candidatos").select("id, item_id, conector, id_externo, precio, tamano, errores_seguidos");
+  let q = admin.from("canasta_candidatos").select("id, item_id, conector, id_externo, precio, tamano, titulo, errores_seguidos, canasta_items(unidad)");
   if (usuario) q = q.eq("user_id", usuario);
   const { data: filas, error: e1 } = await q;
   if (e1) {
@@ -115,7 +129,7 @@ async function revisar(admin: SupabaseClient, usuario: string | null) {
   }
 
   for (const c of conectores()) {
-    const suyos = (filas as FilaCandidato[]).filter((f) => f.conector === c.id);
+    const suyos = (filas as unknown as FilaCandidato[]).filter((f) => f.conector === c.id);
     if (!suyos.length) continue;
     let revisiones: Revision[];
     try {
@@ -145,6 +159,7 @@ async function revisar(admin: SupabaseClient, usuario: string | null) {
         disponible: r.disponible,
         revisado_en: ahora,
         errores_seguidos: 0,
+        ...(tamanoActual(f) != null ? { tamano: tamanoActual(f) } : {}),
       }).eq("id", f.id);
       resumen.revisados++;
     }

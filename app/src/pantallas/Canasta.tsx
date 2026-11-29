@@ -147,10 +147,11 @@ export function Canasta({ items, prefs, abrir, agregar, verPlan, revisar }: {
 
 const MINIMOS = [0, 5000, 10000, 20000, 30000];
 
-export function CanastaPlan({ items, prefs, volver, cambiarMinimo }: {
+export function CanastaPlan({ items, prefs, volver, abrir, cambiarMinimo }: {
   items: ItemCanasta[];
   prefs: PreferenciasCanasta;
   volver: () => void;
+  abrir: (id: string) => void;
   cambiarMinimo: (n: number) => void;
 }) {
   const plan = usePlan(items, prefs)!;
@@ -185,8 +186,15 @@ export function CanastaPlan({ items, prefs, volver, cambiarMinimo }: {
               <ul>
                 {p.items.map((x) => (
                   <li key={x.item.id}>
-                    {x.item.nombre} ({cantidadTexto(x.item.cantidad, x.item.unidad)}) · <span className="num">{fmt(x.costo)}</span>
-                    <small>{x.titulo}</small>
+                    <button className="linkbtn" onClick={() => abrir(x.item.id)}>
+                      {x.item.nombre} ({cantidadTexto(x.item.cantidad, x.item.unidad)}) · <span className="num">{fmt(x.costo)}</span> ›
+                    </button>
+                    <small>
+                      {x.url
+                        ? <a href={x.url} target="_blank" rel="noopener noreferrer">{x.titulo} ↗</a>
+                        : x.titulo}
+                      {" · "}<span className="num">{fmtUnidad(x.precioUnidad)} {POR_UNIDAD[x.item.unidad]}</span>
+                    </small>
                   </li>
                 ))}
               </ul>
