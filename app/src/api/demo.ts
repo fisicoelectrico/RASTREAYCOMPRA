@@ -11,6 +11,7 @@ import { leerPagina } from "../../../supabase/functions/_shared/homecenter.ts";
 import { actualizar, AREAS, bajada, diaColombia } from "../../../supabase/functions/_shared/censo.ts";
 import hcTaladros from "../../../supabase/functions/_shared/fixtures/homecenter_taladros.json";
 import { apiCanastaDemo, reiniciarCanastaDemo } from "./demoCanasta.ts";
+import { contieneTodas, palabrasBusqueda } from "../util.ts";
 import type { Api, AreaCenso, BaseCenso, Oferta, OfertaCenso, PuntoHistorial, Vigilado } from "./tipos.ts";
 
 const extra = (tienda: string, id: string, titulo: string, precio: number, cond: "nueva" | "usada" = "nueva", marca: string | null = null): Oferta => ({
@@ -216,10 +217,22 @@ export function crearApiDemo(): Api {
       throw new Error("En modo demo no hay servidor que envíe notificaciones.");
     },
 
-    async ofertasCenso({ areas, umbral, base }: { areas: string[]; umbral: number; base: BaseCenso }) {
+    async seguimientoCenso(id: number) {
+      await espera(150);
+      const o = censoDemo().find((x) => x.id === id);
+      const dias = o?.precios30d ?? [];
+      const hoy = Date.now();
+      const dia = (i: number) => new Date(hoy - (dias.length - 1 - i) * 86_400_000).toISOString().slice(0, 10);
+      const cambios = dias.map((precio, i) => ({ dia: dia(i), precio })).filter((c, i) => i === 0 || c.precio !== dias[i - 1]);
+      return { primerVisto: `${dia(0)}T15:00:00Z`, vistoEn: new Date().toISOString(), cambios };
+    },
+
+    async ofertasCenso({ areas, umbral, base, texto }: { areas: string[]; umbral: number; base: BaseCenso; texto?: string }) {
       await espera(300);
+      const ws = palabrasBusqueda(texto ?? "");
       return censoDemo()
         .filter((o) => o.areas.some((a) => areas.includes(a)))
+        .filter((o) => contieneTodas(`${o.titulo} ${o.marca ?? ""}`, ws))
         .map((o) => {
           const ref = base === "normal" ? o.normal : base === "anterior" ? o.anterior : o.referencia;
           return { ...o, referencia: ref ?? 0, base: base === "mediana" ? o.base : base, bajada: bajada(o.precio, ref) };

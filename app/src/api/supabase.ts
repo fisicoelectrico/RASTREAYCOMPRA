@@ -1,7 +1,8 @@
 // Implementación real: habla con Supabase (tablas con RLS + Edge Functions).
 import { createClient } from "@supabase/supabase-js";
 import { estadoPush, suscribirPush } from "./push.ts";
-import { type Api, type BaseCenso, type CandidatoCanasta, type ItemCanasta, TIENDA_DE_CONECTOR, type Vigilado } from "./tipos.ts";
+import { palabrasBusqueda, regexSinTildes } from "../util.ts";
+import { type Api, type BaseCenso, type OfertaCenso, type CandidatoCanasta, type ItemCanasta, TIENDA_DE_CONECTOR, type Vigilado } from "./tipos.ts";
 
 export function crearApiSupabase(url: string, anonKey: string): Api {
   const sb = createClient(url, anonKey);
@@ -221,11 +222,9 @@ export function crearApiSupabase(url: string, anonKey: string): Api {
       return invocar<{ entregas: number }>("notificar", { accion: "prueba" });
     },
 
-    async ofertasCenso({ areas, umbral, base }) {
+    async ofertasCenso({ areas, umbral, base, texto }) {
       if (!areas.length) return [];
-      const { data, error } = await sb.rpc("ofertas_censo", { p_areas: areas, p_umbral: umbral, p_base: base, p_limite: 200 });
-      falla(error);
-      return (data ?? []).map((o: Record<string, unknown>) => ({
+      const aOferta = (o: Record<string, unknown>, referencia: number, baseUsada: BaseCenso, baja: number): OfertaCenso => ({
         id: o.id as number,
         tienda: TIENDA_DE_CONECTOR[o.conector as string] ?? (o.conector as string),
         titulo: o.titulo as string,
@@ -234,11 +233,50 @@ export function crearApiSupabase(url: string, anonKey: string): Api {
         imagen: o.imagen as string | null,
         areas: o.areas as string[],
         precio: o.precio as number,
-        referencia: o.referencia as number,
-        base: o.base as BaseCenso,
-        bajada: Number(o.bajada),
+        referencia,
+        base: baseUsada,
+        bajada: baja,
         precios30d: (o.precios_30d as number[]) ?? [],
-      }));
+      });
+
+      const ws = palabrasBusqueda(texto ?? "");
+      if (!ws.length) {
+        // Sin búsqueda: las 200 que más bajaron (la base de datos ordena).
+        const { data, error } = await sb.rpc("ofertas_censo", { p_areas: areas, p_umbral: umbral, p_base: base, p_limite: 200 });
+        falla(error);
+        return (data ?? []).map((o: Record<string, unknown>) =>
+          aOferta(o, o.referencia as number, o.base as BaseCenso, Number(o.bajada))
+        );
+      }
+
+      // Con búsqueda: todos los productos de esas áreas cuyo título tenga cada palabra
+      // (sin importar tildes), y la bajada se calcula aquí con la misma regla que ofertas_censo.
+      const ayer = new Date(Date.now() - 29 * 3600_000).toISOString().slice(0, 10); // hoy - 1 en Bogotá
+      let q = sb.from("censo_productos")
+        .select("id, conector, titulo, marca, url, imagen, areas, precio, precio_normal, precio_anterior, precio_ref, base_ref, precios_30d")
+        .eq("disponible", true).gte("ultimo_dia", ayer).overlaps("areas", areas);
+      for (const w of ws) q = q.filter("titulo", "imatch", regexSinTildes(w)); // varios filtros = Y
+      const { data, error } = await q.limit(1000);
+      falla(error);
+      return (data ?? [])
+        .map((o: Record<string, unknown>) => {
+          const ref = (base === "anterior" ? o.precio_anterior : base === "normal" ? o.precio_normal : o.precio_ref) as number | null;
+          const usada = (base === "mediana" ? o.base_ref : base) as BaseCenso;
+          return aOferta(o, ref ?? 0, usada, ref ? 1 - (o.precio as number) / ref : 0);
+        })
+        .filter((o) => o.referencia > 0 && o.bajada >= umbral - 1e-9)
+        .sort((a, b) => b.bajada - a.bajada)
+        .slice(0, 200);
+    },
+
+    async seguimientoCenso(id) {
+      const [{ data: p, error: e1 }, { data: h, error: e2 }] = await Promise.all([
+        sb.from("censo_productos").select("primer_visto, visto_en").eq("id", id).single(),
+        sb.from("censo_precios").select("dia, precio").eq("producto_id", id).order("dia"),
+      ]);
+      falla(e1);
+      falla(e2);
+      return { primerVisto: p!.primer_visto, vistoEn: p!.visto_en, cambios: h ?? [] };
     },
 
     // ------------------------------------------------------------- Canasta familiar

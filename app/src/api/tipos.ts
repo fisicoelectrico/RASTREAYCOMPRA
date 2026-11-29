@@ -65,6 +65,13 @@ export interface OfertaCenso {
   precios30d: number[];
 }
 
+/** Seguimiento de un producto del censo: desde cuándo se vigila y sus cambios de precio. */
+export interface SeguimientoCenso {
+  primerVisto: string; // ISO
+  vistoEn: string; // última lectura
+  cambios: { dia: string; precio: number }[]; // un punto por cada cambio de precio, del más viejo al más nuevo
+}
+
 /** Un producto de una cadena guardado como equivalente (o descartado) de un producto de la canasta. */
 export interface CandidatoGuardado {
   id: string;
@@ -126,7 +133,9 @@ export interface Api {
   revisarAhora(): Promise<{ revisadas: number; cambiaron: number }>;
   areasCenso(): Promise<AreaCenso[]>;
   cambiarInteres(areaId: string, interesa: boolean): Promise<void>;
-  ofertasCenso(o: { areas: string[]; umbral: number; base: BaseCenso }): Promise<OfertaCenso[]>;
+  /** `texto` busca entre todos los productos de las áreas (no solo los 200 primeros). */
+  ofertasCenso(o: { areas: string[]; umbral: number; base: BaseCenso; texto?: string }): Promise<OfertaCenso[]>;
+  seguimientoCenso(id: number): Promise<SeguimientoCenso>;
   // Canasta familiar
   buscarCanasta(consulta: string, unidad?: UnidadCanasta): Promise<ResultadoCanasta>;
   canasta(): Promise<ItemCanasta[]>;
