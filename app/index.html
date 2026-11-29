@@ -9,6 +9,26 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap" />
     <title>RastreaYCompra</title>
+    <script>
+      // Poka-yoke: si Chrome está en "Sitio de escritorio", ignora el viewport y dibuja la página
+      // a ~980 px de ancho, así la app sale como una columna angosta con franjas a los lados.
+      // En pantallas táctiles lo detectamos (ancho de ventana mucho mayor que el de la pantalla)
+      // y lo compensamos con zoom. En un computador (puntero fino) no hace nada.
+      (function () {
+        try {
+          var raiz = document.documentElement;
+          var ajustar = function () {
+            raiz.style.zoom = "";
+            var ventana = window.innerWidth, pantalla = screen.width;
+            if (matchMedia("(pointer: coarse)").matches && pantalla && ventana > pantalla * 1.3) {
+              raiz.style.zoom = (ventana / pantalla).toFixed(3);
+            }
+          };
+          ajustar();
+          addEventListener("resize", ajustar);
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
