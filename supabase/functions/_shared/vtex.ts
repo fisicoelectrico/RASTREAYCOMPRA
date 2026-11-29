@@ -2,7 +2,7 @@
 // Todas exponen el mismo endpoint JSON del catálogo:
 //
 //   Buscar:  GET https://<dominio>/api/catalog_system/pub/products/search?ft=<texto>&_from=0&_to=49
-//   Revisar: GET https://<dominio>/api/catalog_system/pub/products/search?fq=skuId:<id>&fq=skuId:<id>...
+//   Revisar: GET https://<dominio>/api/catalog_system/pub/products/search?fq=skuId:<id>&fq=skuId:<id>...&_from=0&_to=24
 //
 // En VTEX un "producto" tiene varios "items" (SKU: color, capacidad...). Cada SKU
 // se vende por uno o más "sellers" con su commertialOffer (precio y stock).
@@ -86,7 +86,8 @@ export function crearConectorVtex(
       for (let i = 0; i < ids.length; i += 25) {
         const lote = ids.slice(i, i + 25);
         const q = lote.map((id) => `fq=${encodeURIComponent(`skuId:${id}`)}`).join("&");
-        const productos: Json[] = await getJson(`${base}?${q}`);
+        // Sin _from/_to VTEX devuelve solo 10 productos (HTTP 206) y el resto del lote quedaba sin precio.
+        const productos: Json[] = await getJson(`${base}?${q}&_from=0&_to=${lote.length - 1}`);
         for (const pr of productos) {
           for (const item of pr.items ?? []) {
             if (!lote.includes(String(item.itemId))) continue;
