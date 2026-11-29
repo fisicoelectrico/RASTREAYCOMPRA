@@ -50,7 +50,7 @@ export function mejoresPorTienda<
   const r: Record<string, PrecioEnTienda> = {};
   for (const c of candidatos) {
     if (!c.elegido || !c.disponible || c.precioUnidad == null) continue;
-    if (!r[c.tienda] || c.precioUnidad < r[c.tienda].precioUnidad) r[c.tienda] = { precioUnidad: c.precioUnidad, titulo: c.titulo, url: c.url };
+    if (!r[c.tienda] || c.precioUnidad < r[c.tienda].precioUnidad) r[c.tienda] = { precioUnidad: c.precioUnidad, titulo: c.titulo, ...(c.url ? { url: c.url } : {}) };
   }
   return r;
 }
