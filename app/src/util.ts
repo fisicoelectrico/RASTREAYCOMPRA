@@ -5,7 +5,7 @@ export const pct = (n: number) => Math.abs(n).toFixed(1).replace(".", ",") + " %
 
 const COLORES: Record<string, string> = {
   MercadoLibre: "var(--s1)", Alkosto: "var(--s2)", Ktronix: "var(--s3)", "Éxito": "var(--s4)",
-  Homecenter: "var(--s5)", Easy: "var(--s5)", Amazon: "var(--s6)",
+  Homecenter: "var(--s5)", Easy: "var(--s5)", Amazon: "var(--s6)", D1: "var(--s7)", "Olímpica": "var(--s8)",
 };
 export const colorTienda = (t: string) => COLORES[t] ?? "var(--s6)";
 
@@ -60,3 +60,16 @@ export function pasoBonito(raw: number): number {
   const f = raw / p;
   return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p;
 }
+
+/** Cantidad con su unidad, como se lee en una lista de mercado: "2 kg", "500 g", "12 litros", "30 und". */
+export function cantidadTexto(n: number, unidad: string): string {
+  const num = (x: number) => (Math.round(x * 100) / 100).toLocaleString("es-CO");
+  if (unidad === "kg" && n < 1) return `${num(n * 1000)} g`;
+  if (unidad === "L" && n < 1) return `${num(n * 1000)} ml`;
+  if (unidad === "L") return `${num(n)} ${n === 1 ? "litro" : "litros"}`;
+  if (unidad === "m") return `${num(n)} m`;
+  return `${num(n)} ${unidad}`;
+}
+export const POR_UNIDAD: Record<string, string> = { kg: "por kg", L: "por litro", und: "por unidad", m: "por metro" };
+/** Precio por unidad: con decimales solo si es pequeño (papel por metro). */
+export const fmtUnidad = (n: number) => (n < 100 ? "$" + n.toFixed(1).replace(".", ",") : fmt(n));

@@ -33,6 +33,8 @@ export interface Revision {
   envio: number | null;
   precioFinal: number;
   disponible: boolean;
+  /** Precio tachado, si la tienda lo informa al revisar (VTEX sí). */
+  precioAntes?: number | null;
 }
 
 export interface Conector {

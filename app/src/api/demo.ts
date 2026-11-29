@@ -10,6 +10,7 @@ import exito from "../../../supabase/functions/_shared/fixtures/vtex_exito_rtx50
 import { leerPagina } from "../../../supabase/functions/_shared/homecenter.ts";
 import { actualizar, AREAS, bajada, diaColombia } from "../../../supabase/functions/_shared/censo.ts";
 import hcTaladros from "../../../supabase/functions/_shared/fixtures/homecenter_taladros.json";
+import { apiCanastaDemo, reiniciarCanastaDemo } from "./demoCanasta.ts";
 import type { Api, AreaCenso, BaseCenso, Oferta, OfertaCenso, PuntoHistorial, Vigilado } from "./tipos.ts";
 
 const extra = (tienda: string, id: string, titulo: string, precio: number, cond: "nueva" | "usada" = "nueva", marca: string | null = null): Oferta => ({
@@ -94,6 +95,7 @@ const espera = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export function crearApiDemo(): Api {
   return {
+    ...apiCanastaDemo,
     modo: "demo",
     async usuario() {
       return { email: "demo@rastreaycompra" };
@@ -231,4 +233,5 @@ export function crearApiDemo(): Api {
 export function reiniciarDemo() {
   estado = { vigilados: [], recientes: [] };
   guardar(estado);
+  reiniciarCanastaDemo();
 }

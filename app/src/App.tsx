@@ -1,8 +1,11 @@
-// Navegación de la app: 4 pestañas (Vigilados, Buscar, Ofertas, Alertas) y dos pantallas
-// internas (modelo con sus ofertas, detalle con historial), como en el mockup aprobado.
+// Navegación de la app: 5 pestañas (Vigilados, Buscar, Ofertas, Canasta, Alertas) y pantallas
+// internas (modelo con sus ofertas, detalle con historial; en la canasta: agregar, producto y plan).
 import { useCallback, useEffect, useState } from "react";
-import { api, type FiltroCondicion, type Grupo, type Vigilado } from "./api/index.ts";
-import { IcBuscar, IcCampana, IcCheck, IcEtiqueta, IcOjo } from "./componentes/Iconos.tsx";
+import { api, type FiltroCondicion, type Grupo, type ItemCanasta, type PreferenciasCanasta, type Vigilado } from "./api/index.ts";
+import { IcBuscar, IcCampana, IcCanasta, IcCheck, IcEtiqueta, IcOjo } from "./componentes/Iconos.tsx";
+import { Canasta, CanastaPlan } from "./pantallas/Canasta.tsx";
+import { CanastaAgregar } from "./pantallas/CanastaAgregar.tsx";
+import { CanastaProducto } from "./pantallas/CanastaProducto.tsx";
 import { Alertas } from "./pantallas/Alertas.tsx";
 import { Buscar, type EstadoBusqueda } from "./pantallas/Buscar.tsx";
 import { Detalle } from "./pantallas/Detalle.tsx";
@@ -17,6 +20,10 @@ type Pantalla =
   | { id: "vigilados" }
   | { id: "detalle"; vigiladoId: string }
   | { id: "ofertas" }
+  | { id: "canasta" }
+  | { id: "canasta-agregar"; consulta: string }
+  | { id: "canasta-producto"; itemId: string }
+  | { id: "canasta-plan" }
   | { id: "alertas" };
 
 export function App() {
@@ -26,6 +33,8 @@ export function App() {
   const [busqueda, setBusqueda] = useState<EstadoBusqueda>({ texto: "", resultado: null, cargando: false, error: null });
   const [vigilados, setVigilados] = useState<Vigilado[] | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [canasta, setCanasta] = useState<ItemCanasta[] | null>(null);
+  const [prefs, setPrefs] = useState<PreferenciasCanasta | null>(null);
 
   useEffect(() => {
     api.usuario().then(setUsuario);
@@ -38,6 +47,17 @@ export function App() {
   useEffect(() => {
     if (usuario) recargar().then(() => {});
   }, [usuario, recargar]);
+
+  const recargarCanasta = useCallback(async () => {
+    setCanasta(await api.canasta());
+  }, []);
+  const enCanasta = pantalla.id.startsWith("canasta");
+  useEffect(() => {
+    if (usuario && enCanasta && canasta === null) {
+      recargarCanasta().catch(() => setCanasta([]));
+      api.preferenciasCanasta().then(setPrefs);
+    }
+  }, [usuario, enCanasta, canasta, recargarCanasta]);
 
   // Si ya hay productos vigilados, se abre en esa pestaña.
   useEffect(() => {
@@ -62,6 +82,8 @@ export function App() {
     ? "buscar"
     : pantalla.id === "alertas" || pantalla.id === "ofertas"
     ? pantalla.id
+    : enCanasta
+    ? "canasta"
     : "vigilados";
 
   return (
@@ -132,13 +154,84 @@ export function App() {
           );
         })()}
         {pantalla.id === "ofertas" && <Ofertas avisar={avisar} />}
-        {pantalla.id === "alertas" && <Alertas modo={api.modo} avisar={avisar} salir={async () => { await api.salir(); setUsuario(null); }} />}
+        {pantalla.id === "canasta" && (
+          <Canasta
+            items={canasta}
+            prefs={prefs}
+            abrir={(id) => ir({ id: "canasta-producto", itemId: id })}
+            agregar={(consulta = "") => ir({ id: "canasta-agregar", consulta })}
+            verPlan={() => ir({ id: "canasta-plan" })}
+            revisar={async () => {
+              const r = await api.revisarCanasta();
+              await recargarCanasta();
+              avisar(`Revisados ${r.revisados} productos · ${r.cambiaron} cambiaron de precio${r.descubiertos ? ` · ${r.descubiertos} equivalentes nuevos` : ""}`);
+            }}
+          />
+        )}
+        {pantalla.id === "canasta-agregar" && (
+          <CanastaAgregar
+            inicial={pantalla.consulta}
+            volver={() => ir({ id: "canasta" })}
+            alAgregar={async (nombre) => {
+              await recargarCanasta();
+              ir({ id: "canasta" });
+              avisar(`${nombre} quedó en tu canasta`);
+            }}
+          />
+        )}
+        {pantalla.id === "canasta-producto" && (() => {
+          const item = canasta?.find((i) => i.id === pantalla.itemId);
+          if (!item) return null;
+          return (
+            <CanastaProducto
+              item={item}
+              volver={() => ir({ id: "canasta" })}
+              elegir={async (c, elegido) => {
+                setCanasta((xs) => xs?.map((i) => i.id !== item.id ? i : { ...i, candidatos: i.candidatos.map((x) => x.id === c.id ? { ...x, elegido } : x) }) ?? null);
+                try {
+                  await api.elegirCandidato(c.id, elegido);
+                } catch (e) {
+                  avisar((e as Error).message);
+                  await recargarCanasta();
+                }
+              }}
+              cambiarCantidad={async (n) => {
+                await api.cambiarCantidad(item.id, n);
+                await recargarCanasta();
+              }}
+              quitar={async () => {
+                await api.quitarDeCanasta(item.id);
+                await recargarCanasta();
+                ir({ id: "canasta" });
+                avisar(`Quitaste ${item.nombre} de la canasta`);
+              }}
+            />
+          );
+        })()}
+        {pantalla.id === "canasta-plan" && canasta && prefs && (
+          <CanastaPlan
+            items={canasta}
+            prefs={prefs}
+            volver={() => ir({ id: "canasta" })}
+            cambiarMinimo={async (n) => {
+              const p = { ...prefs, ahorroMinimo: n };
+              setPrefs(p);
+              try {
+                await api.guardarPreferenciasCanasta(p);
+              } catch (e) {
+                avisar((e as Error).message);
+              }
+            }}
+          />
+        )}
+                {pantalla.id === "alertas" && <Alertas modo={api.modo} avisar={avisar} salir={async () => { await api.salir(); setUsuario(null); }} />}
       </main>
 
       <nav className="tabbar" aria-label="Secciones">
         <button className={pestaña === "vigilados" ? "on" : ""} onClick={() => ir({ id: "vigilados" })}><IcOjo />Vigilados</button>
         <button className={pestaña === "buscar" ? "on" : ""} onClick={() => ir({ id: "buscar" })}><IcBuscar />Buscar</button>
         <button className={pestaña === "ofertas" ? "on" : ""} onClick={() => ir({ id: "ofertas" })}><IcEtiqueta />Ofertas</button>
+        <button className={pestaña === "canasta" ? "on" : ""} onClick={() => ir({ id: "canasta" })}><IcCanasta />Canasta</button>
         <button className={pestaña === "alertas" ? "on" : ""} onClick={() => ir({ id: "alertas" })}>
           <IcCampana />Alertas
         </button>
