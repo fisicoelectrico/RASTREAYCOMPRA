@@ -12,3 +12,7 @@ verify_jwt = false
 # MercadoLibre redirige aquí el navegador tras "Autorizar" (sin JWT de Supabase).
 [functions.ml-autorizar]
 verify_jwt = false
+
+# Canasta familiar: la llama la app (buscar/revisar) y pg_cron (revisar, con x-cron-secret).
+[functions.canasta]
+verify_jwt = false

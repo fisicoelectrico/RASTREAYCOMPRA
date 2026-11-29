@@ -183,6 +183,29 @@ Topes de las tiendas: Homecenter corta en 9.900 resultados por categoría y VTEX
 las áreas grandes se definen por subcategorías (`AREAS` en `censo.ts`). Si una categoría toca el
 tope, el área queda marcada `truncada`.
 
+### 3c. Canasta familiar (pestaña "Canasta")
+
+Compara la lista de mercado entre **D1, Olímpica y Éxito**. Las tres montan su tienda en
+VTEX, así que usan el mismo conector (`_shared/vtex.ts`); D1 es su tienda de domicilios
+(`domicilios.tiendasd1.com`). ARA no tiene tienda en línea y queda en espera.
+
+1. **Equivalentes, no marcas.** D1 y ARA venden casi todo con marca propia, así que se compara
+   "huevo AA de cualquier marca". El usuario marca qué productos cuentan como equivalentes.
+2. **Por unidad.** `_shared/canasta.ts` lee el tamaño del nombre ("2000 Ml", "(5000 gr)",
+   "X30 Unds", "18 Un … 33 Mts") y calcula precio por kg, litro, unidad o metro.
+3. **Ruido.** Buscar "aceite girasol" trae atún en aceite de girasol; "azúcar" trae Red Bull
+   sin azúcar. Reglas: el tipo de producto va al principio del nombre, el tamaño debe estar y
+   en la misma unidad, solo vendedor propio (no marketplace) y nada 2,5 veces más caro por
+   unidad que la mediana.
+4. **Plan de compra** (`_shared/canasta_plan.ts`, lo calcula la app al instante): cada cosa en
+   su tienda más barata y luego se juntan tiendas mientras una tienda extra ahorre menos que el
+   **ahorro mínimo** que fija cada usuario (por defecto $10.000).
+5. **Revisión cada 6 h** (`supabase/functions/canasta`, cron `canasta-cada-6h`): actualiza
+   precios, guarda historial y suma equivalentes nuevos de tamaño parecido; lo descartado no vuelve.
+
+Precios de las tiendas en línea: las tres dan el mismo precio en todo el país (probado con
+códigos postales de Bogotá, Medellín, Barranquilla, Cali y Valledupar).
+
 ## 4. Precio final
 
 Decisión: **el precio que se muestra es siempre el precio final**.
@@ -249,7 +272,7 @@ Sin variables de entorno la app abre en **modo demo**: usa respuestas grabadas d
 ### Pruebas del backend
 
 ```bash
-deno test --allow-read supabase/functions/_shared     # 29 pruebas: conectores (ML, Éxito, Homecenter), agrupación, seguir el modelo, token ML y censo (sin internet)
+deno test --allow-read supabase/functions/_shared     # 40 pruebas: conectores, agrupación, seguir el modelo, token ML, censo y canasta (sin internet)
 ```
 
 Para la prueba de RLS en un PostgreSQL local:
@@ -259,6 +282,7 @@ psql -d prueba -f supabase/tests/stub_supabase.sql
 sed '/create extension/d' supabase/migrations/*.sql | psql -d prueba
 psql -d prueba -f supabase/tests/prueba_rls.sql
 psql -d prueba -f supabase/tests/prueba_censo.sql   # catálogo legible, intereses privados, base de comparación
+psql -d prueba -f supabase/tests/prueba_canasta.sql  # canasta privada, solo aceptar/descartar, sin candidatos ajenos
 ```
 
 ## 8. Despliegue

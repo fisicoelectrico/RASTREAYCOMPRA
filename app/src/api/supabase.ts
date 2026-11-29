@@ -1,6 +1,6 @@
 // Implementación real: habla con Supabase (tablas con RLS + Edge Functions).
 import { createClient } from "@supabase/supabase-js";
-import { type Api, type BaseCenso, TIENDA_DE_CONECTOR, type Vigilado } from "./tipos.ts";
+import { type Api, type BaseCenso, type CandidatoCanasta, type ItemCanasta, TIENDA_DE_CONECTOR, type Vigilado } from "./tipos.ts";
 
 export function crearApiSupabase(url: string, anonKey: string): Api {
   const sb = createClient(url, anonKey);
@@ -194,6 +194,119 @@ export function crearApiSupabase(url: string, anonKey: string): Api {
         bajada: Number(o.bajada),
         precios30d: (o.precios_30d as number[]) ?? [],
       }));
+    },
+
+    // ------------------------------------------------------------- Canasta familiar
+    async buscarCanasta(consulta, unidad) {
+      const { data, error } = await sb.functions.invoke("canasta", { body: { accion: "buscar", consulta, unidad } });
+      falla(error);
+      return data;
+    },
+
+    async canasta() {
+      const { data, error } = await sb
+        .from("canasta_items")
+        .select(`id, nombre, consulta, unidad, cantidad, creado_en,
+          canasta_candidatos ( id, tienda, titulo, url, imagen, marca, tamano, precio, precio_antes, disponible, elegido, descubierto, revisado_en )`)
+        .order("creado_en", { ascending: true });
+      falla(error);
+      // deno-lint-ignore no-explicit-any
+      return (data ?? []).map((i: any): ItemCanasta => ({
+        id: i.id,
+        nombre: i.nombre,
+        consulta: i.consulta,
+        unidad: i.unidad,
+        cantidad: Number(i.cantidad),
+        // deno-lint-ignore no-explicit-any
+        candidatos: i.canasta_candidatos.map((c: any) => ({
+          id: c.id,
+          tienda: c.tienda,
+          titulo: c.titulo,
+          url: c.url,
+          imagen: c.imagen,
+          marca: c.marca,
+          tamano: Number(c.tamano),
+          precio: Number(c.precio),
+          precioAntes: c.precio_antes == null ? null : Number(c.precio_antes),
+          precioUnidad: Number(c.precio) / Number(c.tamano),
+          disponible: c.disponible,
+          elegido: c.elegido,
+          descubierto: c.descubierto,
+          revisadoEn: c.revisado_en,
+        })),
+      }));
+    },
+
+    async agregarCanasta({ nombre, consulta, unidad, cantidad, aceptados, descartados }) {
+      const tamanos = aceptados.map((c) => c.tamano!).filter((x) => x > 0);
+      const { data: item, error } = await sb
+        .from("canasta_items")
+        .insert({
+          nombre,
+          consulta,
+          unidad,
+          cantidad,
+          tam_min: tamanos.length ? Math.min(...tamanos) / 2 : null,
+          tam_max: tamanos.length ? Math.max(...tamanos) * 2 : null,
+        })
+        .select("id")
+        .single();
+      falla(error);
+      const fila = (c: CandidatoCanasta, elegido: boolean) => ({
+        item_id: item!.id,
+        tienda: c.tienda,
+        conector: c.conector,
+        id_externo: c.idExterno,
+        titulo: c.titulo,
+        url: c.url,
+        imagen: c.imagen,
+        marca: c.marca,
+        tamano: c.tamano,
+        precio: c.precio,
+        precio_antes: c.precioAntes,
+        disponible: c.disponible,
+        elegido,
+      });
+      const filas = [...aceptados.map((c) => fila(c, true)), ...descartados.filter((c) => c.tamano).map((c) => fila(c, false))];
+      if (filas.length) {
+        const r = await sb.from("canasta_candidatos").insert(filas);
+        if (r.error) {
+          await sb.from("canasta_items").delete().eq("id", item!.id); // sin candidatos no sirve: deshacer
+          falla(r.error);
+        }
+      }
+    },
+
+    async cambiarCantidad(itemId, cantidad) {
+      falla((await sb.from("canasta_items").update({ cantidad }).eq("id", itemId)).error);
+    },
+
+    async elegirCandidato(candidatoId, elegido) {
+      falla((await sb.from("canasta_candidatos").update({ elegido }).eq("id", candidatoId)).error);
+    },
+
+    async quitarDeCanasta(itemId) {
+      falla((await sb.from("canasta_items").delete().eq("id", itemId)).error);
+    },
+
+    async revisarCanasta() {
+      const { data, error } = await sb.functions.invoke("canasta", { body: { accion: "revisar" } });
+      falla(error);
+      return data;
+    },
+
+    async preferenciasCanasta() {
+      const { data } = await sb.from("canasta_preferencias").select("ahorro_minimo, ciudad").maybeSingle();
+      return { ahorroMinimo: data?.ahorro_minimo ?? 10000, ciudad: data?.ciudad ?? "Valledupar" };
+    },
+
+    async guardarPreferenciasCanasta(p) {
+      const { data: { user } } = await sb.auth.getUser();
+      const r = await sb.from("canasta_preferencias").upsert(
+        { user_id: user!.id, ahorro_minimo: p.ahorroMinimo, ciudad: p.ciudad },
+        { onConflict: "user_id" },
+      );
+      falla(r.error);
     },
   };
 }

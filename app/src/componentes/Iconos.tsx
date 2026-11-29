@@ -27,3 +27,6 @@ export const IcRefrescar = () => (
 export const IcEtiqueta = () => (
   <svg viewBox="0 0 24 24" {...p}><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z" /><circle cx="8" cy="8" r="1.6" /></svg>
 );
+export const IcCanasta = () => (
+  <svg viewBox="0 0 24 24" {...p}><path d="M3 4h2l2.4 11h11L21 7H6.2" /><circle cx="9" cy="19.5" r="1.5" /><circle cx="17" cy="19.5" r="1.5" /></svg>
+);

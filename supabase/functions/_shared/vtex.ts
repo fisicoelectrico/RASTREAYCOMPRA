@@ -98,6 +98,7 @@ export function crearConectorVtex(
               envio: null,
               precioFinal: precioFinal(s.precio, null),
               disponible: s.disponible,
+              precioAntes: s.precioLista > s.precio ? s.precioLista : null,
             });
           }
         }
